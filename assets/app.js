@@ -12,9 +12,6 @@
     try { localStorage.setItem(KEY + name, JSON.stringify(value)); } catch (e) { /* хранилище недоступно */ }
   }
 
-  // Тема ставится до отрисовки, чтобы не было вспышки.
-  var theme = load("theme", null);
-  if (theme) root.setAttribute("data-theme", theme);
 
   var C = window.COURSE;
   var all = [];
@@ -65,19 +62,492 @@
   function courseShare() { return open.reduce(function (s, l) { return s + share(l.id); }, 0) / open.length; }
   function nextLecture() { return open.filter(function (l) { return !lec(l.id).done; })[0] || open[0]; }
 
-  function initTheme() {
+  /* ---------- Настройки «Аа»: сайт и презентация (pylec:prefs) ---------- */
+  var PREF_DEF = { theme: "", reading: false, font: "Onest", fs: 16, sb: "hide",
+    vtheme: "site", vfs: 0, lookAuto: true, look: "", bgAuto: true, bg: 0, notes: true, w: 0 };
+  var SITE_KEYS = ["theme", "reading", "font", "fs", "sb"];
+  var PRES_KEYS = ["vtheme", "vfs", "lookAuto", "look", "bgAuto", "bg", "notes", "w"];
+  var FONTS = [["Onest", "по умолчанию"], ["Manrope", "как на слайдах"], ["Golos Text", ""], ["Inter", ""], ["PT Sans", ""], ["Roboto", ""],
+    ["Open Sans", ""], ["IBM Plex Sans", ""], ["Nunito", ""], ["Source Sans 3", ""], ["PT Serif", "с засечками"], ["Literata", "с засечками"]];
+  var LOOKS = [["", "Обычный"], ["dim", "Приглуш."], ["warm", "Теплый"], ["night", "Ночной"], ["black", "Черный"]];
+  var BGS = [["#101014", "Черный"], ["#26262C", "Графит"], ["#45454C", "Серый"], ["#2A2520", "Теплый темный"]];
+  var WIDTHS = [0, .25, .3, .35, .4, .5];
+  var prefs = (function () {
+    var p = {}, saved = load("prefs", null) || {};
+    Object.keys(PREF_DEF).forEach(function (k) { p[k] = saved[k] !== undefined ? saved[k] : PREF_DEF[k]; });
+    if (!p.theme) p.theme = load("theme", null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    return p;
+  })();
+  function savePrefs() { save("prefs", prefs); }
+  function vTheme() { return prefs.vtheme === "site" ? prefs.theme : prefs.vtheme; }
+  function vLook() { return prefs.lookAuto ? { light: "", sepia: "warm", dark: "night" }[vTheme()] : prefs.look; }
+  function vBg() { if (prefs.bgAuto && vLook() === "black") return "#000000"; return BGS[prefs.bgAuto ? (vTheme() === "sepia" ? 3 : 0) : prefs.bg][0]; }
+  var fontsLoaded = { "Onest": 1, "Golos Text": 1 };
+  function loadFont(name) {
+    if (fontsLoaded[name]) return; fontsLoaded[name] = 1;
+    var l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=" + name.replace(/ /g, "+") + ":wght@400;500;600;700&display=swap";
+    document.head.appendChild(l);
+  }
+  function applyPrefs() {
+    root.setAttribute("data-theme", prefs.theme);
+    root.classList.toggle("reading", !!prefs.reading && !!document.body && !!document.body.dataset.lecture);
+    root.classList.toggle("sb-hide", prefs.sb === "hide");
+    root.style.setProperty("--fs", prefs.fs + "px");
+    root.style.setProperty("--f-user", '"' + prefs.font + '"');
+    loadFont(prefs.font);
+    document.dispatchEvent(new CustomEvent("pylec:prefs"));
+  }
+  applyPrefs();   // до отрисовки, чтобы не было вспышки
+
+  var ICON_P = {
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3-8 3 8M15.9 16.5h4.2"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
+    slide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    font: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'
+  };
+  var panel = { el: null, open: false, tab: "site", home: null, opener: null, sample: "" };
+
+  function initPrefs() {
     document.querySelectorAll(".theme-btn").forEach(function (b) {
-      b.innerHTML = ICON.sun + ICON.moon;
-      b.addEventListener("click", function () {
-        var dark = root.getAttribute("data-theme") === "dark" ||
-          (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
-        var next = dark ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        save("theme", next);
-      });
+      b.classList.remove("theme-btn"); b.classList.add("prefs-btn");
+      b.textContent = "Аа"; b.title = "Настройки: тема, текст, режим чтения, презентация (S)";
+      b.setAttribute("aria-label", "Настройки"); b.setAttribute("aria-expanded", "false");
+      b.addEventListener("click", function (e) { e.stopPropagation(); togglePrefs("site", b); });
     });
     document.querySelectorAll("[data-logo]").forEach(function (el) { el.insertAdjacentHTML("afterbegin", LOGO); });
+    var el = panel.el = document.createElement("aside");
+    el.className = "prefs"; el.setAttribute("aria-label", "Настройки"); el.tabIndex = -1;
+    document.body.appendChild(el); panel.home = document.body;
+    el.addEventListener("click", onPrefsClick);
+    el.addEventListener("input", function (e) { if (e.target.name === "fs") { prefs.fs = +e.target.value; changed(); } });
+    el.addEventListener("scroll", function () { scrolling(el); }, { passive: true });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && panel.open && !document.fullscreenElement) { togglePrefs(); e.preventDefault(); }
+    });
+    document.addEventListener("click", function (e) {
+      // на компьютере окно не мешает тексту и закрывается крестиком, Esc или кнопкой «Аа»; на телефоне - и щелчком мимо
+      if (panel.open && innerWidth <= 760 && !panel.el.contains(e.target) && !e.target.closest(".prefs-btn,.sv-prefs,.sv-col,.sv-stage,.jump")) togglePrefs();
+    });
+    // Режим чтения: метка «Выйти» и шапка, которая прячется при прокрутке вниз
+    var lec = document.querySelector("main.lecture");
+    if (lec) {
+      lec.insertAdjacentHTML("afterbegin", '<div class="reading-pill">Режим чтения <button type="button">Выйти</button></div>');
+      lec.querySelector(".reading-pill button").addEventListener("click", function () { prefs.reading = false; changed(); });
+      var last = 0;
+      addEventListener("scroll", function () {
+        var y = scrollY; root.classList.toggle("topbar-hidden", y > last && y > 120); last = y;
+      }, { passive: true });
+    }
+    addEventListener("scroll", function () { scrolling(root); }, { passive: true });
+    document.addEventListener("pylec:prefs", function () { if (panel.open) renderPrefs(); });
   }
+  function scrolling(el) { el.classList.add("scrolling"); clearTimeout(el._sc); el._sc = setTimeout(function () { el.classList.remove("scrolling"); }, 900); }
+  function changed() { savePrefs(); applyPrefs(); }
+  function togglePrefs(tab, opener, host) {
+    var el = panel.el, open = !panel.open || (tab && tab !== panel.tab && opener !== panel.opener);
+    if (open) {
+      panel.tab = tab || panel.tab; panel.opener = opener || null;
+      var h = host || document.body;
+      if (el.parentNode !== h) h.appendChild(el);
+      renderPrefs();
+    }
+    panel.open = open;
+    el.classList.toggle("open", open);
+    root.classList.toggle("prefs-open", open && el.parentNode === document.body);
+    document.querySelectorAll(".slides-frame.sv-on").forEach(function (f) { f.classList.toggle("prefs-in", open && el.parentNode === f); });
+    document.querySelectorAll(".prefs-btn,.sv-prefs").forEach(function (b) { b.setAttribute("aria-expanded", String(open && b === panel.opener)); });
+    if (open) el.focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent("pylec:panel"));
+  }
+  function themeCards(key, withSite) {
+    var L = [["light", "Светлая", "#F6F7FA", "#141B2D"], ["sepia", "Сепия", "#F3EBDA", "#3A2F22"], ["dark", "Темная", "#0B101B", "#E6EAF4"]];
+    if (withSite) L.unshift(["site", "Как сайт", "linear-gradient(135deg,#F6F7FA 50%,#F3EBDA 50%)", "#3A2F22"]);
+    return '<div class="pf-themes' + (withSite ? " four" : "") + '">' + L.map(function (x) {
+      return '<button type="button" data-set="' + key + '" data-v="' + x[0] + '" aria-pressed="' + (prefs[key] === x[0]) + '" style="background:' + x[2] + ";color:" + x[3] + '"><b>Аа</b>' + x[1] + "</button>";
+    }).join("") + "</div>";
+  }
+  function toggle(key) { return '<button type="button" class="pf-toggle" role="switch" data-tg="' + key + '" aria-checked="' + !!prefs[key] + '" aria-label="' + key + '"></button>'; }
+  function stepper(key, label, style) {
+    return '<div class="pf-step"><button type="button" data-step="' + key + '" data-d="-1" aria-label="Назад">‹</button><span' + (style ? ' style="' + style + '"' : "") + ">" + label +
+      '</span><button type="button" data-step="' + key + '" data-d="1" aria-label="Дальше">›</button></div>';
+  }
+  function renderPrefs() {
+    var el = panel.el, sc = el.scrollTop, isLec = !!document.body.dataset.lecture, F = FONTS.filter(function (f) { return f[0] === prefs.font; })[0] || [prefs.font, ""];
+    var h = '<span class="grab"></span><div class="prefs-head"><b>Настройки</b><button type="button" class="prefs-x" title="Закрыть (Esc)" aria-label="Закрыть">×</button></div>' +
+      '<div class="prefs-tabs" role="tablist"><button type="button" role="tab" data-tab="pres" aria-selected="' + (panel.tab === "pres") + '">Презентация</button>' +
+      '<button type="button" role="tab" data-tab="site" aria-selected="' + (panel.tab === "site") + '">Сайт</button></div>';
+    if (panel.tab === "pres") {
+      el.setAttribute("data-vtheme", vTheme());
+      var look = vLook(), img = panel.sample || deckSample();
+      h += '<p class="prefs-lead">Действуют на блок презентации на странице и на просмотр во весь экран.</p>';
+      h += '<div class="pf-sec"><h4>' + ICON_P.sun + "Оформление<i>рамка слайдов и пояснения</i></h4>" + themeCards("vtheme", true) + "</div>";
+      h += '<div class="pf-sec"><h4>' + ICON_P.slide + 'Вид слайдов</h4><div class="pf-row" style="margin-top:0"><span>По оформлению<small>светлое — обычный, сепия — теплый, темное — ночной</small></span>' + toggle("lookAuto") + "</div>" +
+        '<div class="pf-looks' + (prefs.lookAuto ? " auto" : "") + '">' + LOOKS.map(function (l) {
+          return '<button type="button" data-look="' + l[0] + '" aria-pressed="' + (look === l[0]) + '"><i class="' + (l[0] ? "look-" + l[0] : "") + '"' + (img ? ' style="background-image:url(' + img + ')"' : "") + "></i><span>" + l[1] + "</span></button>";
+        }).join("") + "</div></div>";
+      h += '<div class="pf-sec"><h4>' + ICON_P.note + 'Пояснение к слайду</h4><div class="pf-row" style="margin-top:0"><span>Показывать при открытии</span>' + toggle("notes") + "</div>" +
+        '<div class="pf-row"><span>Размер текста</span>' + stepper("vfs", prefs.vfs ? prefs.vfs + " px" : "Как на сайте") + "</div>" +
+        '<div class="pf-row"><span>Ширина колонки</span>' + stepper("w", prefs.w ? Math.round(WIDTHS[prefs.w] * 100) + "%" : "Авто") + "</div></div>";
+      h += '<details' + (panel.more ? " open" : "") + '><summary>Еще</summary><div class="pf-sec"><div class="pf-row" style="margin-top:0"><span>Фон по оформлению<small>сепия — теплый темный, иначе черный</small></span>' + toggle("bgAuto") + "</div>" +
+        '<div class="pf-row"><span>Фон вокруг слайда</span><div class="pf-swatches">' + BGS.map(function (b, i) {
+          return '<button type="button" data-bg="' + i + '" title="' + b[1] + '" aria-label="' + b[1] + '" aria-pressed="' + (vBg() === b[0]) + '" style="background:' + b[0] + '"></button>';
+        }).join("") + "</div></div></div></details>";
+      h += '<button type="button" class="pf-reset" data-reset="pres">Сбросить настройки презентации</button>';
+    } else {
+      el.removeAttribute("data-vtheme");
+      h += '<p class="prefs-lead">Действуют на всех страницах курса. Презентация по умолчанию берет тему и размер текста отсюда.</p>';
+      h += '<div class="pf-sec"><h4>' + ICON_P.sun + "Тема</h4>" + themeCards("theme", false) + "</div>";
+      h += '<div class="pf-sec"><h4>' + ICON_P.size + 'Размер текста</h4><div class="pf-size"><button type="button" data-fs="-1" style="font-size:13px" aria-label="Мельче">A−</button>' +
+        '<input type="range" name="fs" min="14" max="22" step="1" value="' + prefs.fs + '" aria-label="Размер текста"><output>' + prefs.fs + ' px</output><button type="button" data-fs="1" style="font-size:18px" aria-label="Крупнее">A+</button></div></div>';
+      h += '<div class="pf-sec"><div class="pf-row' + (isLec ? "" : " off") + '" style="margin:0"><span><b style="display:flex;gap:8px;align-items:center;font-size:13.5px">' +
+        ICON_P.book.replace("<svg", '<svg style="width:17px;height:17px;color:var(--accent)"') + "Режим чтения</b><small>" +
+        (isLec ? "Без меню, узкая колонка, текст крупнее" : "Работает на странице лекции") + "</small></span>" + toggle("reading") + "</div></div>";
+      h += '<div class="pf-sec"><h4>' + ICON_P.font + "Шрифт<i>" + (F[1] ? F[1] + "; " : "") + "и в пояснениях</i></h4>" + stepper("font", esc(F[0]), "font-family:'" + F[0] + "'") +
+        '<div class="pf-sample" style="font-family:\'' + F[0] + '\'">Имя не хранит значение, а привязано к объекту: <b>b = a</b> не копирует список.</div></div>';
+      h += '<details' + (panel.more ? " open" : "") + '><summary>Еще</summary><div class="pf-sec"><div class="pf-row" style="margin-top:0"><span>Полосы прокрутки</span><div class="pf-seg">' +
+        '<button type="button" data-set="sb" data-v="hide" aria-pressed="' + (prefs.sb === "hide") + '">Скрывать</button><button type="button" data-set="sb" data-v="show" aria-pressed="' + (prefs.sb === "show") + '">Показывать</button></div></div></div></details>';
+      h += '<button type="button" class="pf-reset" data-reset="site">Сбросить настройки сайта</button>';
+    }
+    el.innerHTML = h; el.scrollTop = sc;
+    FONTS.forEach(function (f, i) { if (f[0] === prefs.font) { loadFont(FONTS[(i + 1) % FONTS.length][0]); loadFont(FONTS[(i + FONTS.length - 1) % FONTS.length][0]); } });
+    var det = el.querySelector("details"); if (det) det.addEventListener("toggle", function () { panel.more = det.open; });
+  }
+  function deckSample() {   // миниатюры вида слайда: текущий слайд первого показа на странице
+    try { var f = document.querySelector(".slides-frame iframe"), d = f && f.contentWindow.document;
+      var im = d && (d.querySelector(".layer:last-child .st.on img.s") || d.querySelector(".layer img.s")); return im ? im.src : ""; } catch (e) { return ""; }
+  }
+  function onPrefsClick(e) {
+    e.stopPropagation();
+    var b = e.target.closest("button"); if (!b) return;
+    var d = b.dataset;
+    if (b.classList.contains("prefs-x")) { togglePrefs(); return; }
+    if (d.tab) { panel.tab = d.tab; panel.el.scrollTop = 0; renderPrefs(); return; }
+    if (d.reset) { (d.reset === "pres" ? PRES_KEYS : SITE_KEYS).forEach(function (k) { prefs[k] = PREF_DEF[k]; });
+      if (d.reset === "site") prefs.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+    else if (d.set) prefs[d.set] = d.v;
+    else if (d.tg) prefs[d.tg] = !prefs[d.tg];
+    else if (d.fs) prefs.fs = Math.max(14, Math.min(22, prefs.fs + +d.fs));
+    else if (d.look !== undefined) { prefs.look = d.look; prefs.lookAuto = false; }
+    else if (d.bg) { prefs.bg = +d.bg; prefs.bgAuto = false; }
+    else if (d.step === "font") {
+      var i = FONTS.map(function (f) { return f[0]; }).indexOf(prefs.font);
+      prefs.font = FONTS[(i + +d.d + FONTS.length) % FONTS.length][0];
+    } else if (d.step === "vfs") {
+      var v = (prefs.vfs || prefs.fs) + +d.d; if (v >= 13 && v <= 24) prefs.vfs = v === prefs.fs ? 0 : v;
+    } else if (d.step === "w") { prefs.w = Math.max(0, Math.min(WIDTHS.length - 1, prefs.w + +d.d)); }
+    else return;
+    changed();
+  }
+
+  /* ---------- Слайды: кадр на странице и полноэкранный просмотр с колонкой пояснений ---------- */
+  var DECK_CSS = "body.sv-dim .layer img.s,body.sv-dim #grid img{filter:brightness(.78) contrast(.95)}" +
+    "body.sv-warm .layer img.s,body.sv-warm #grid img{filter:sepia(.35) brightness(.85)}" +
+    "body.sv-night .layer img.s,body.sv-night #grid img{filter:invert(.9) hue-rotate(180deg) brightness(1.05)}" +
+    "body.sv-black .layer img.s,body.sv-black #grid img{filter:invert(1) hue-rotate(180deg) saturate(1.3)}" +
+    "body.sv-night .layer img.s,body.sv-black .layer img.s{box-shadow:none}.layer img.s{transition:filter .3s}body.sv-full #notes{display:none!important}" +
+    "body.sv-full .deck{width:min(100vw,calc(100vh*16/9))!important}body.sv-full #stage{bottom:0!important}";
+  function initSlides(box) {
+    var src = box.getAttribute("data-src"), title = box.getAttribute("data-title") || "Слайды лекции", notesSrc = box.getAttribute("data-notes");
+    box.innerHTML = '<div class="slides-bar"><span>' + esc(title) + '</span><button type="button" class="full">Во весь экран</button></div><div class="slides-frame"><div class="sv-stage"><div class="sv-top">' +
+      (notesSrc ? '<button type="button" class="sv-btn sv-tnotes" title="Пояснение к слайду (T)">☰ Пояснение</button>' : "") +
+      '<button type="button" class="sv-btn sv-prefs" aria-expanded="false" title="Настройки (S)">Аа</button><button type="button" class="sv-btn sv-exit" title="Выйти (Esc)" aria-label="Выйти">×</button></div>' +
+      '<iframe loading="lazy" src="' + esc(src) + '" title="' + esc(title) + '" allow="fullscreen" allowfullscreen></iframe></div>' +
+      '<div class="sv-split" title="Потяните, чтобы изменить ширину"></div><aside class="sv-col" aria-label="Пояснение к слайду"><div class="sv-bar"><b>ПОЯСНЕНИЕ</b>' +
+      '<button type="button" class="sv-btn sv-prefs" aria-expanded="false" title="Настройки (S)">Аа</button><button type="button" class="sv-btn sv-tnotes" title="Скрыть пояснение (T)" aria-label="Скрыть пояснение">⇥</button>' +
+      '<button type="button" class="sv-btn sv-exit" title="Выйти (Esc)" aria-label="Выйти">×</button></div><div class="sv-text" tabindex="0"></div></aside></div>' +
+      '<p class="slides-hint">Щелчок по правой половине слайда или → — дальше (анимации идут по шагам), по левой или ← — назад. ' +
+      (notesSrc ? "«Во весь экран» открывает слайды с пояснением к каждому. " : "") + "O — все слайды.</p>";
+    var frame = box.querySelector(".slides-frame"), iframe = frame.querySelector("iframe"), col = frame.querySelector(".sv-col"),
+      text = frame.querySelector(".sv-text"), split = frame.querySelector(".sv-split");
+    var sv = { on: false, notes: false, slide: 0, step: 0, frames: {}, data: null, win: null, timer: 0, code: {} };
+
+    function deck() {   // доступ к HTML-показу (тот же сайт); при открытии файлом браузер запрещает
+      try { var w = iframe.contentWindow, d = w.document; if (!d || !d.body || !d.getElementById("deck")) return null; return w; } catch (e) { return null; }
+    }
+    function hookDeck() {
+      var w = deck(); if (!w || w === sv.win) return w; sv.win = w;
+      var d = w.document, st = d.createElement("style"); st.textContent = DECK_CSS; d.head.appendChild(st);
+      // слайды не предлагаются к сохранению: без контекстного меню и перетаскивания картинок
+      d.addEventListener("contextmenu", function (e) { e.preventDefault(); }, true);
+      d.addEventListener("dragstart", function (e) { e.preventDefault(); }, true);
+      w.addEventListener("keydown", function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var k = e.key.toLowerCase();
+        if (sv.on && (k === "f" || k === "а")) { stop(e); exit(); }
+        else if (sv.on && (k === "t" || k === "е" || k === "n" || k === "т") && sv.data) { stop(e); setNotes(!sv.notes); }
+        else if (k === "s" || k === "ы") { stop(e); togglePrefs("pres", frame.querySelector(sv.notes ? ".sv-bar .sv-prefs" : ".sv-top .sv-prefs"), sv.on ? frame : null); }
+        else if (sv.on && k === "escape" && panel.open) { stop(e); togglePrefs(); }
+      }, true);
+      // сколько щелчков у каждого слайда: на вопросах ответ в колонке появляется вместе с ответом на слайде
+      try { JSON.parse(d.getElementById("data").textContent).slides.forEach(function (s) { sv.frames[s.n] = s.f.length; }); } catch (e) { sv.frames = {}; }
+      look(); return w;
+    }
+    function stop(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    function look() {
+      var w = deck(), l = vLook();
+      box.setAttribute("data-vtheme", vTheme());
+      // если показ недоступен скрипту (страница открыта файлом или в песочнице), приглушение и теплый вид - фильтром на кадр
+      ["dim", "warm"].forEach(function (c) { iframe.classList.toggle("sv-" + c, !w && (c === l || (c === "dim" && (l === "night" || l === "black")))); });
+      if (!w) return;
+      var b = w.document.body;
+      ["dim", "warm", "night", "black"].forEach(function (c) { b.classList.toggle("sv-" + c, c === l); });
+      b.classList.toggle("sv-full", sv.on);
+      b.style.setProperty("--bg", vBg()); w.document.documentElement.style.background = vBg();
+    }
+    iframe.addEventListener("load", function () { sv.win = null; hookDeck(); });
+    document.addEventListener("pylec:prefs", function () { look(); if (sv.on) layout(); renderCard(true); });
+
+    function loadNotes(cb) {
+      if (!notesSrc) return cb(null);
+      var key = src;
+      if (window.SLIDE_NOTES && window.SLIDE_NOTES[key]) return cb(window.SLIDE_NOTES[key]);
+      var s = document.createElement("script"); s.src = notesSrc;
+      s.onload = function () { cb((window.SLIDE_NOTES || {})[key] || null); }; s.onerror = function () { cb(null); };
+      document.head.appendChild(s);
+    }
+    function enter() {
+      sv.on = true; frame.classList.add("sv-on");
+      var req = frame.requestFullscreen || frame.webkitRequestFullscreen;
+      if (req) Promise.resolve(req.call(frame)).catch(function () {});
+      loadNotes(function (data) {
+        sv.data = data; frame.querySelectorAll(".sv-tnotes").forEach(function (b) { b.hidden = !data; });
+        setNotes(!!data && prefs.notes);
+        hookDeck(); poll(); clearInterval(sv.timer); sv.timer = setInterval(poll, 250);
+        setTimeout(function () { iframe.focus(); }, 60);
+      });
+      layout();
+    }
+    function exit() {
+      if (panel.open && panel.el.parentNode === frame) togglePrefs();
+      if (panel.el.parentNode === frame) document.body.appendChild(panel.el);
+      sv.on = false; frame.classList.remove("sv-on", "sv-notes", "prefs-in"); clearInterval(sv.timer);
+      if (document.fullscreenElement === frame && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      look();
+    }
+    document.addEventListener("fullscreenchange", function () { if (sv.on && !document.fullscreenElement) exit(); });
+    document.addEventListener("keydown", function (e) {
+      if (!sv.on || e.ctrlKey || e.metaKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
+      var k = e.key.toLowerCase();
+      if (k === "escape") { if (panel.open) togglePrefs(); else exit(); e.preventDefault(); }
+      else if ((k === "t" || k === "е") && sv.data) { setNotes(!sv.notes); e.preventDefault(); }
+      else if (k === "s" || k === "ы") { togglePrefs("pres", frame.querySelector(sv.notes ? ".sv-bar .sv-prefs" : ".sv-top .sv-prefs"), frame); e.preventDefault(); }
+    });
+    box.querySelector(".full").addEventListener("click", enter);
+    frame.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.classList.contains("sv-exit")) exit();
+      else if (b.classList.contains("sv-tnotes")) setNotes(!sv.notes);
+      else if (b.classList.contains("sv-prefs")) { e.stopPropagation(); sample(); togglePrefs("pres", b, frame); }
+    });
+    function sample() {   // миниатюры вида слайда в настройках - текущий слайд
+      var w = deck(); if (!w) return;
+      var im = w.document.querySelector(".layer:last-child .st.on img.s") || w.document.querySelector(".layer img.s");
+      panel.sample = im ? im.src : "";
+    }
+    document.addEventListener("pylec:panel", function () { if (sv.on) setTimeout(layout, 320); });
+    function setNotes(on) {
+      sv.notes = on && !!sv.data; frame.classList.toggle("sv-notes", sv.notes);
+      if (panel.open && panel.opener && frame.contains(panel.opener)) panel.opener = frame.querySelector(sv.notes ? ".sv-bar .sv-prefs" : ".sv-top .sv-prefs");
+      layout(); renderCard();
+    }
+    function autoWidth(W, H) {
+      var slideW = Math.min(W, H * 16 / 9), free = W - slideW;
+      return Math.round(Math.min(W * .45, Math.max(free, 360, W * .22)));
+    }
+    function layout() {
+      if (!sv.on) return;
+      var W = frame.clientWidth - (frame.classList.contains("prefs-in") ? 380 : 0), H = frame.clientHeight, narrow = innerWidth <= 760;
+      var w = prefs.w ? Math.round(WIDTHS[prefs.w] * W) : autoWidth(W, H);
+      if (sv.drag) w = sv.drag;
+      w = Math.max(300, Math.min(w, W - 320));
+      frame.style.setProperty("--sv-w", w + "px");
+      frame.style.setProperty("--sv-bg", vBg());
+      col.setAttribute("data-vtheme", vTheme());
+      col.style.setProperty("--sv-fs", (prefs.vfs || prefs.fs) + "px");
+      // текст начинается вровень с верхним краем слайда
+      var stW = W - (sv.notes && !narrow ? w + 10 : 0), slideH = Math.min(H, stW * 9 / 16);
+      text.style.setProperty("--sv-top", narrow ? "16px" : Math.max(16, Math.round((H - slideH) / 2) - 48) + "px");
+      look();
+    }
+    addEventListener("resize", layout);
+    // разделитель
+    split.addEventListener("pointerdown", function (e) { split.setPointerCapture(e.pointerId); sv.dragging = true; iframe.style.pointerEvents = "none"; });
+    split.addEventListener("pointermove", function (e) {
+      if (!sv.dragging) return; var r = frame.getBoundingClientRect(), pr = frame.classList.contains("prefs-in") ? 380 : 0;
+      sv.drag = Math.round(r.right - pr - e.clientX - 5); layout();
+    });
+    split.addEventListener("pointerup", function () {
+      if (!sv.dragging) return; sv.dragging = false; iframe.style.pointerEvents = "";
+      var W = frame.clientWidth - (frame.classList.contains("prefs-in") ? 380 : 0), f = sv.drag / W;
+      var best = 1; WIDTHS.forEach(function (x, i) { if (i && Math.abs(x - f) < Math.abs(WIDTHS[best] - f)) best = i; });
+      prefs.w = best; sv.drag = 0; changed();
+    });
+
+    function poll() {
+      var w = hookDeck(); if (!w) { if (sv.slide !== -1) { sv.slide = -1; renderCard(); } return; }
+      var m = /^#(\d+)/.exec(w.location.hash), n = m ? +m[1] : 1, k = 0;
+      // номер щелчка: показ не пишет его в адрес, берется из видимого кадра слайда
+      var L = w.document.querySelectorAll("#deck .layer:not(.to-prev):not(.to-next)"), sts = L.length ? L[L.length - 1].querySelectorAll(".st") : [];
+      for (var j = 0; j < sts.length; j++) if (sts[j].classList.contains("on")) k = j;
+      if (n !== sv.slide) { sv.slide = n; sv.step = k; renderCard(); }
+      else if (k !== sv.step) { var was = answered(); sv.step = k; if (answered() !== was) renderCard(true); }
+    }
+    function answered() { var fr = sv.frames[sv.slide] || 1; return fr > 1 && sv.step >= fr - 1; }
+    function renderCard(keep) {
+      if (!sv.notes) return;
+      var data = sv.data, c = data && data.slides[String(sv.slide)];
+      if (sv.slide === -1) { text.innerHTML = '<p class="sv-empty">Пояснения появятся, когда сайт открыт через «Запустить сайт.bat» или по адресу на GitHub Pages: при открытии страницы файлом браузер не дает узнать номер слайда.</p>'; return; }
+      if (!c) { text.innerHTML = '<p class="sv-empty">К этому слайду пояснения нет.</p>'; return; }
+      var y = keep ? text.scrollTop : 0, h = "<h3>СЛАЙД " + sv.slide + "</h3><h2>" + c.t + "</h2>";
+      if (c.m) h += '<div class="sv-k">Главная мысль</div><div class="sv-main">' + c.m + "</div>";
+      if (!(c.a && answered())) h += '<div class="sv-k">Пояснение</div>' + c.e.map(function (p) { return "<p>" + p + "</p>"; }).join("");
+      if (c.a) {
+        var fr = sv.frames[sv.slide] || 1;
+        if (fr < 2) h += "<details><summary>Показать ответ</summary><p style=\"margin:8px 0 0\">" + c.a + "</p></details>";
+        else if (answered()) h += '<div class="sv-k">Ответ</div><div class="sv-main">' + c.a + "</div>";
+      }
+      if (c.code) h += codeBox(c);
+      if (c.c) h += '<div class="sv-k">Вывод</div><div class="sv-concl">' + c.c + "</div>";
+      if (c.s) h += '<div class="sv-k">Источник</div><p class="sv-src">' + c.s + "</p>";
+      if (c.sec) h += '<p><a href="#' + c.sec[0] + '" class="sv-sec">Подробнее в разделе «' + esc(c.sec[1]) + "» →</a></p>";
+      text.innerHTML = h; text.scrollTop = y;
+    }
+    text.addEventListener("scroll", function () { scrolling(text); }, { passive: true });
+
+    /* Код на слайде: запуск, шаги (заготовленные или автоматическая трассировка) */
+    function cs() {
+      var c = sv.data.slides[String(sv.slide)], k = sv.slide;
+      if (!sv.code[k]) sv.code[k] = { tab: 0, src: c.code.map(function (x) { return x.src; }), stdin: c.code.map(function (x) { return x.stdin || ""; }), mode: "edit", out: null, tr: null, step: 0, busy: "" };
+      return sv.code[k];
+    }
+    function codeBox(c) {
+      var s = cs(), ex = c.code[s.tab], src = s.src[s.tab], h = '<div class="sv-k">Код со слайда</div><div class="sv-code">';
+      if (c.code.length > 1) h += '<div class="sv-tabs" role="tablist">' + c.code.map(function (x, i) { return '<button type="button" role="tab" data-ctab="' + i + '" aria-selected="' + (i === s.tab) + '">' + esc(x.name) + "</button>"; }).join("") + "</div>";
+      if (s.mode === "edit") h += '<textarea spellcheck="false" autocapitalize="off" aria-label="Код со слайда" rows="' + Math.max(2, src.split("\n").length) + '">' + esc(src) + "</textarea>";
+      else {
+        var cur = s.tr.steps[s.step];
+        h += '<pre class="sv-lines">' + src.split("\n").map(function (l, i) { return '<div class="' + (i + 1 === cur.line ? "cur" : "") + '"><i>' + (i + 1) + "</i>" + esc(l) + "</div>"; }).join("") + "</pre>";
+      }
+      if (ex.stdin || s.stdin[s.tab]) h += '<label class="sv-stdin">Ввод<textarea rows="' + Math.max(1, s.stdin[s.tab].split("\n").length) + '" spellcheck="false">' + esc(s.stdin[s.tab]) + "</textarea></label>";
+      h += '<div class="sv-cbar">';
+      if (s.mode === "edit") h += '<button type="button" class="pri" data-act="run">▶ Запустить</button><button type="button" data-act="steps">По шагам</button>' + (src !== ex.src ? '<button type="button" data-act="reset">Вернуть</button>' : "");
+      else h += '<button type="button" data-act="prev"' + (s.step ? "" : " disabled") + '>← Шаг</button><button type="button" class="pri" data-act="next"' + (s.step < s.tr.steps.length - 1 ? "" : " disabled") + '>Шаг →</button><button type="button" data-act="edit">✎ К коду</button>';
+      h += '<span class="st">' + esc(s.busy) + "</span></div>";
+      if (s.mode === "steps") {
+        var t = s.tr, st = t.steps[s.step], names = Object.keys(st.vars);
+        h += '<div class="sv-stepbox">' + (t.auto ? '<div class="auto">Код изменен: шаги построены автоматически</div>' : "") +
+          '<div class="sn">ШАГ ' + (s.step + 1) + " ИЗ " + t.steps.length + " · СТРОКА " + st.line + "</div>" + (st.cm ? '<div class="cm">' + st.cm + "</div>" : "");
+        if (names.length) h += '<table class="sv-vars">' + names.map(function (k) { var v = st.vars[k]; return '<tr class="' + (v.ch ? "ch" : "") + '"><td>' + esc(k) + "</td><td>" + esc(v.r) + (v.same ? ' <span class="same">тот же объект, что ' + esc(v.same) + "</span>" : "") + "</td></tr>"; }).join("") + "</table>";
+        h += "</div>" + outHtml(st.out, st.err);
+      } else if (s.out) h += outHtml(s.out.text, s.out.err);
+      return h + "</div>";
+    }
+    function outHtml(out, err) {
+      return '<div class="sv-out" aria-live="polite"><span class="lbl">Результат</span>' + esc(out || "") + (err ? '<span class="err">' + esc(err) + "</span>" : "") +
+        (!out && !err ? '<span class="lbl">(ничего не напечатано)</span>' : "") + "</div>";
+    }
+    text.addEventListener("input", function (e) {
+      var s = cs();
+      if (e.target.closest(".sv-stdin")) s.stdin[s.tab] = e.target.value;
+      else if (e.target.tagName === "TEXTAREA") { s.src[s.tab] = e.target.value; s.out = null; }
+    });
+    text.addEventListener("keydown", function (e) {
+      if (e.target.tagName !== "TEXTAREA") return;
+      e.stopPropagation();
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); act("run"); }
+      if (e.key === "Tab" && !e.shiftKey && !e.target.closest(".sv-stdin")) { e.preventDefault(); var t = e.target, a = t.selectionStart; t.setRangeText("    ", a, t.selectionEnd, "end"); cs().src[cs().tab] = t.value; }
+    });
+    text.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.ctab) { var s = cs(); s.tab = +b.dataset.ctab; s.mode = "edit"; s.out = null; renderCard(true); }
+      else if (b.dataset.act) act(b.dataset.act);
+    });
+    text.addEventListener("click", function (e) {
+      var a = e.target.closest("a.sv-sec"); if (!a) return;
+      e.preventDefault(); var id = a.getAttribute("href").slice(1); exit();
+      setTimeout(function () { var t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: "smooth" }); }, 120);
+    });
+    function act(a) {
+      var c = sv.data.slides[String(sv.slide)], s = cs(), ex = c.code[s.tab], src = s.src[s.tab];
+      if (a === "reset") { s.src[s.tab] = ex.src; s.stdin[s.tab] = ex.stdin || ""; s.out = null; return renderCard(true); }
+      if (a === "edit") { s.mode = "edit"; return renderCard(true); }
+      if (a === "prev" || a === "next") { s.step += a === "next" ? 1 : -1; return renderCard(true); }
+      if (location.protocol === "file:") { s.out = { text: "", err: "Python не запускается, когда страница открыта как файл. Откройте сайт через «Запустить сайт.bat» или по адресу на GitHub Pages." }; return renderCard(true); }
+      if (s.busy) return;
+      s.busy = py.ready ? "Выполняю…" : "Загружаю Python (около 14 МБ, один раз)…"; renderCard(true);
+      whenReady(function (err) {
+        if (err) { s.busy = ""; s.out = { text: "", err: "Не удалось загрузить Python: " + err }; return renderCard(true); }
+        var id = ++py.seq, buf = "", ebuf = "", code = a === "steps" ? TRACE_PY.replace("__SRC__", JSON.stringify(src)) : src;
+        var job = py.jobs[id] = {
+          chunk: function (kind, t) { if (kind === "err") ebuf += t; else buf += t; },
+          end: function (ok, errText) {
+            s.busy = "";
+            if (a === "run") s.out = { text: buf, err: ok ? ebuf.trim() : errText };
+            else {
+              var at = buf.indexOf("\u0000TRACE");
+              if (at < 0) { s.out = { text: buf, err: errText || "Не удалось построить шаги" }; s.mode = "edit"; }
+              else { s.tr = steps(JSON.parse(buf.slice(at + 6)), ex, src); s.step = 0; s.mode = "steps"; }
+            }
+            renderCard(true);
+          }
+        };
+        job.timer = setTimeout(function () { delete py.jobs[id]; restartPython(); job.end(false, "Остановлено: программа работает дольше 10 секунд. Возможно, это бесконечный цикл."); }, 10000);
+        py.worker.postMessage({ id: id, code: code, stdin: s.stdin[s.tab] ? s.stdin[s.tab] + "\n" : "" });
+      });
+    }
+    function steps(r, ex, src) {
+      var auto = src !== ex.src, out = [], prev = {}, ev = r.ev;
+      ev.forEach(function (e, i) {
+        var after = i + 1 < ev.length ? { vars: ev[i + 1][1], out: ev[i + 1][2] } : { vars: r.fin, out: r.out };
+        var vars = {}, ids = {};
+        Object.keys(after.vars).forEach(function (k) {
+          var v = after.vars[k]; vars[k] = { r: v[0], ch: !prev[k] || prev[k][0] !== v[0] || prev[k][1] !== v[1] };
+          Object.keys(ids).forEach(function (o) { if (ids[o] === v[1] && v[2]) vars[k].same = o; }); ids[k] = v[1];
+        });
+        var cm = null; if (!auto) ex.steps.forEach(function (x) { if (x[0] === e[0] && !cm) cm = x[1]; });
+        out.push({ line: e[0], vars: vars, out: after.out, err: i === ev.length - 1 ? r.err : null, cm: cm }); prev = after.vars;
+      });
+      if (!out.length) out.push({ line: 1, vars: {}, out: r.out, err: r.err, cm: null });
+      return { steps: out, auto: auto };
+    }
+  }
+  // Трассировка в Pyodide: строка, переменные после нее и вывод к этому моменту
+  var TRACE_PY = [
+    "import sys, io, json",
+    "def _pylec_trace(src):",
+    "    buf, ev, g = io.StringIO(), [], {'__name__': '__main__'}",
+    "    def snap(d):",
+    "        r = {}",
+    "        for k, v in list(d.items()):",
+    "            if k.startswith('__') or callable(v) or type(v).__name__ == 'module': continue",
+    "            r[k] = [repr(v)[:200], id(v), not isinstance(v, (int, float, bool, str, type(None)))]",
+    "        return r",
+    "    def tr(frame, e, a):",
+    "        if frame.f_code.co_filename != '<code>': return None",
+    "        if e == 'line' and len(ev) < 300: ev.append([frame.f_lineno, snap(frame.f_locals), buf.getvalue()])",
+    "        return tr",
+    "    err, old = None, sys.stdout",
+    "    sys.stdout = buf",
+    "    try:",
+    "        code = compile(src, '<code>', 'exec')",
+    "        sys.settrace(tr)",
+    "        exec(code, g)",
+    "    except SyntaxError as e:",
+    "        err = 'SyntaxError: %s (строка %s)' % (e.msg, e.lineno)",
+    "    except Exception as e:",
+    "        tb, ln = e.__traceback__, None",
+    "        while tb:",
+    "            if tb.tb_frame.f_code.co_filename == '<code>': ln = tb.tb_lineno",
+    "            tb = tb.tb_next",
+    "        err = '%s: %s' % (type(e).__name__, e) + (' (строка %s)' % ln if ln else '')",
+    "    finally:",
+    "        sys.settrace(None)",
+    "        sys.stdout = old",
+    "    print('\\x00TRACE' + json.dumps({'ev': ev, 'fin': snap(g), 'out': buf.getvalue(), 'err': err}))",
+    "_pylec_trace(__SRC__)"].join("\n");
 
   /* ---------- Обзор курса ---------- */
   function initHome() {
@@ -378,20 +848,6 @@
     refresh();
     // Ранее решенные задания
     items.forEach(function (k) { if (s.items[k]) document.dispatchEvent(new CustomEvent("pylec:restore", { detail: k })); });
-  }
-
-  // Слайды лекции (HTML-показ из lecture-pptx или PDF): кадр 16:9 загружается, когда до него долистали.
-  function initSlides(box) {
-    var src = box.getAttribute("data-src"), title = box.getAttribute("data-title") || "Слайды лекции";
-    box.innerHTML = '<div class="slides-bar"><span>' + esc(title) + '</span><button type="button" class="full">Во весь экран</button><a href="' + esc(src) +
-      '" target="_blank" rel="noopener">Открыть отдельно ↗</a></div><div class="slides-frame"><iframe loading="lazy" src="' + esc(src) + '" title="' + esc(title) +
-      '" allow="fullscreen" allowfullscreen></iframe></div><p class="slides-hint">Щелчок по правой половине слайда или → — дальше (анимации идут по шагам), по левой или ← — назад. F — полный экран, O — все слайды.</p>';
-    box.querySelector(".full").addEventListener("click", function () {
-      var f = box.querySelector(".slides-frame");
-      var req = f.requestFullscreen || f.webkitRequestFullscreen;
-      if (req) Promise.resolve(req.call(f)).then(function () { f.querySelector("iframe").focus(); }).catch(function () { window.open(src, "_blank"); });
-      else window.open(src, "_blank");
-    });
   }
 
   function initQuiz(q, i, onSolve) {
@@ -807,7 +1263,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    initTheme();
+    initPrefs(); applyPrefs();
     jumpButtons();
     var id = document.body.dataset.lecture;
     if (id) initLecture(id); else if (document.getElementById("modules")) initHome();

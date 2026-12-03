@@ -47,7 +47,7 @@
 </div>
 <h3>Шаблон и регулярное выражение</h3>
 <p>Шаблон описывает не одну строку, а целое множество строк: все, которые подходят под правило. Регулярное выражение записывает это правило короткой строкой. Большинство символов в нем значат сами себя: буква <code>G</code> ищет букву <code>G</code>. Почти вся лекция посвящена тому, что делает каждый из них. Документация Python называет регулярные выражения маленьким языком внутри Python, и это точное описание: у него свои правила записи.</p>
-<ul><li>Шаблоном (pattern) называют правило, которому должна отвечать строка.</li><li>Регулярное выражение (regular expression) записывает шаблон строкой символов.</li><li>Обычные символы совпадают сами с собой: шаблон <code>GENE</code> находит <code>GENE</code>.</li><li>Метасимволы <code>. ^ $ * + ? { } [ ] \ | ( )</code> имеют особый смысл.</li><li>В Python с шаблонами работает модуль <code>re</code>.</li></ul>
+<ul><li>Шаблоном (pattern) называют правило, которому должна отвечать строка.</li><li>Регулярное выражение (regular expression) записывает шаблон строкой символов; дальше оба слова означают одно и то же.</li><li>Обычные символы совпадают сами с собой: шаблон <code>GENE</code> находит <code>GENE</code>.</li><li>Метасимволы <code>. ^ $ * + ? { } [ ] \ | ( )</code> имеют особый смысл.</li><li>В Python с шаблонами работает модуль <code>re</code>.</li></ul>
 <h3>Методы строк vs <code>re.search()</code></h3>
 <p>Первая строка подключает модуль <code>re</code>, как мы подключали <code>collections</code>. Метод <code>.split()</code> хорошо справляется, когда мы точно знаем, где стоит поле. Функция <code>re.search()</code> принимает шаблон и текст и ищет первое место, где шаблон совпадает. Она возвращает не строку и не число, а объект совпадения. У него есть методы: <code>.group()</code> дает найденный текст, <code>.span()</code> дает начало и конец, <code>.start()</code> дает только начало. Конец, как в срезах, не включается: <code>GENE</code> занимает позиции с 11 по 14. Если совпадения нет, функция возвращает <code>None</code>.</p>
 <div class="runner" data-file="l08_06.py"><textarea>
@@ -68,48 +68,19 @@ print(re.search("ATG", "CCGTA"))
 </pre><ul><li><code>False</code></li><li><code>-1</code></li><li data-correct><code>None</code></li><li><code>''</code></li></ul>
 <p class="quiz-why">Совпадения нет, и <code>re.search()</code> возвращает <code>None</code>, а не <code>False</code> и не <code>-1</code>, как <code>.find()</code>. Вариант а (<code>False</code>) выбирают те, кто думает, что <code>re.search()</code> работает как <code>in</code>. Вариант б (<code>-1</code>) выбирают по аналогии с <code>.find()</code>. Вариант г (<code>''</code>) выбирают те, кто ждет «пустую находку».</p>
 </div>
-<div class="walk" data-slide="S9">
-<p class="task"><b>Задача 1.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
-<pre class="code">import re
-m = re.search("GC", "ATGCGC")
-print(m.span())
-print(m.group())</pre>
-<div class="anim" data-id="l08-task1" data-title="Разбор задачи 1">
-<div class="table-wrap"><table>
-<thead><tr><th>Шаг</th><th>Что происходит</th><th>Результат</th></tr></thead>
-<tbody>
-<tr data-fx="in@1"><td>1</td><td>поиск идет слева направо: <code>G</code> на позиции 2, за ней <code>C</code></td><td>совпадение <code>GC</code></td></tr>
-<tr data-fx="in@2"><td>2</td><td><code>re.search()</code> останавливается на первом совпадении</td><td>второе <code>GC</code> (4, 6) не ищется</td></tr>
-<tr data-fx="in@3"><td>3</td><td><code>m.span()</code></td><td><code>(2, 4)</code></td></tr>
-<tr data-fx="in@4"><td>4</td><td><code>m.group()</code></td><td><code>GC</code></td></tr>
-</tbody>
-</table></div>
-<pre class="out" data-fx="in@5">(2, 4)
-GC</pre>
-<p data-fx="in@5"><code>(2, 4)</code> и <code>GC</code>: найдено первое вхождение, конец 4 не включается, как в срезе <code>"ATGCGC"[2:4]</code>.</p>
-<p data-fx="in@5">Типичные неверные ответы: <code>(2, 3)</code> (конец включительно), <code>(4, 6)</code> (последнее вхождение), <code>(3, 5)</code> (счет с единицы).</p>
-</div>
-<p>Запустите код и проверьте ответ.</p>
-<div class="runner" data-file="task_1.py"><textarea>
-import re
-m = re.search("GC", "ATGCGC")
-print(m.span())
-print(m.group())
-</textarea></div>
-</div>
 <aside class="note"><p><b>Коротко о разделе</b></p><ol></ol></aside>
 </section>
 
 <section id="syntax">
 <h2>Синтаксис: классы символов, квантификаторы, якоря, группы</h2>
-<p>Это главный блок лекции. Мы соберем шаблон из пяти видов деталей: классы символов, квантификаторы, якоря, экранирование и группы. В конце блока разберем заголовок FASTA шаблоном с группами.</p>
+<p>Это главный блок лекции. Мы соберем шаблон из четырех видов деталей: классы символов, квантификаторы, якоря и группы; к ним добавится экранирование. В конце блока разберем заголовок FASTA шаблоном с группами.</p>
 <div class="ask" data-slide="S12">
 <p class="ask-q">Как записать «любая цифра», не перечисляя все десять?</p>
 <div class="ask-a"><p>Литерал <code>7</code> находит только семерку. А в номере доступа на втором месте может стоять любая цифра. Нужна запись, которая означает «один символ из набора». Как бы вы ее придумали?</p></div>
 </div>
 <h3>Класс символов</h3>
 <p>Квадратные скобки задают класс символов: набор, из которого подходит ровно один символ. Шаблон <code>[ACGT]</code> совпадает с любой из четырех букв ДНК. Дефис внутри скобок задает диапазон: <code>[0-9]</code> значит любую цифру. Знак <code>^</code> первым символом в скобках переворачивает класс: <code>[^ACGT]</code> значит «что угодно, кроме этих букв». Так мы находим в последовательности неожиданный символ, здесь это <code>N</code> на позиции 4. Внутри скобок метасимволы теряют особый смысл, поэтому <code>[0-9.]</code> значит «цифра или точка», и в строке <code>x.5</code> первой нашлась точка.</p>
-<div class="runner" data-file="l08_12.py"><textarea>
+<div class="runner" data-file="l08_11.py"><textarea>
 import re
 s = "ACGTNACG"
 m = re.search("[^ACGT]", s)
@@ -119,27 +90,27 @@ print(m.group())
 m = re.search("[0-9.]", "x.5")
 print(m.group())
 </textarea></div>
-<ul><li>Класс символов <code>[ACGT]</code> совпадает с одним символом из перечисленных, <code>[0-9]</code> задает диапазон</li><li><code>[^ACGT]</code>: любой символ, кроме перечисленных; внутри <code>[ ]</code> точка обычный символ</li></ul>
+<ul><li>Класс символов (character class) <code>[ACGT]</code> совпадает с одним символом из перечисленных, <code>[0-9]</code> задает диапазон</li><li>класс с отрицанием <code>[^ACGT]</code> пускает любой символ, кроме перечисленных</li><li>внутри <code>[ ]</code> метасимволы теряют особый смысл: <code>[0-9.]</code> означает цифру или точку</li></ul>
 <h3>Сокращенные классы и точка</h3>
 <p>Самые нужные классы имеют короткие имена. <code>\d</code> значит цифру, от английского digit. <code>\w</code> значит символ слова: букву, цифру или подчеркивание, от word. <code>\s</code> значит пробельный символ, от space. Заглавная буква переворачивает класс: <code>\D</code> значит все, кроме цифр. Точка совпадает с любым символом, кроме перевода строки. Обратите внимание на <code>\w</code>: подчеркивание в него входит, это понадобится в блоке 4.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Запись</th><th>Что совпадает</th><th>Пример</th></tr></thead>
+<thead><tr><th>Запись</th><th>С чем совпадает</th><th>Пример</th></tr></thead>
 <tbody>
 <tr><td><code>\d</code></td><td>цифра, как <code>[0-9]</code></td><td>в <code>OX=9606</code> первое совпадение <code>9</code></td></tr>
 <tr><td><code>\w</code></td><td>буква, цифра или <code>_</code></td><td>в <code>#_P</code> первое совпадение <code>_</code></td></tr>
-<tr><td><code>\s</code></td><td>пробел, табуляция, перевод строки</td><td><code>A\sC</code> находит <code>A C</code></td></tr>
+<tr><td><code>\s</code></td><td>пробел, табуляция, перевод строки и другие пробельные символы</td><td><code>A\sC</code> находит <code>A C</code></td></tr>
 <tr><td><code>.</code></td><td>любой символ, кроме <code>\n</code></td><td><code>A.G</code> находит <code>ATG</code> и <code>A-G</code></td></tr>
 <tr><td><code>\D</code>, <code>\W</code>, <code>\S</code></td><td>все, кроме <code>\d</code>, <code>\w</code>, <code>\s</code></td><td><code>\D</code> в <code>9606X</code> находит <code>X</code></td></tr>
 </tbody>
 </table></div>
 <h3>Сырая строка <code>r"..."</code></h3>
 <p>Обратная косая черта есть и у Python, и у регулярных выражений. В обычной строке Python сам обрабатывает <code>\n</code>, и получается один символ, перевод строки. Сырая строка (raw string) с буквой <code>r</code> перед кавычкой оставляет <code>\</code> как есть. Поэтому <code>r"\n"</code> и <code>r"\d"</code> состоят из двух символов. Модуль <code>re</code> должен получить именно <code>\d</code>, а не то, что Python сделал из него раньше. Отсюда правило: шаблон всегда пишем с <code>r</code>.</p>
-<div class="runner" data-file="l08_14.py"><textarea>
+<div class="runner" data-file="l08_13.py"><textarea>
 print(len("\n"))
 print(len(r"\n"))
 print(len(r"\d"))
 </textarea></div>
-<ul><li>в обычной строке <code>\n</code> один символ (перевод строки), в сырой <code>r"\n"</code> два символа: <code>\</code> и <code>n</code></li><li>шаблоны пишут сырыми строками, чтобы <code>\</code> дошел до <code>re</code> без изменений</li></ul>
+<ul><li>в обычной строке <code>\n</code> означает один символ (перевод строки), а сырая <code>r"\n"</code> состоит из двух символов: <code>\</code> и <code>n</code></li><li>шаблоны пишут сырыми строками (raw string), чтобы <code>\</code> дошел до <code>re</code> без изменений</li></ul>
 <h3>Квантификаторы</h3>
 <p>Квантификатор (quantifier) говорит, сколько раз повторить то, что стоит слева от него. Звездочка разрешает ноль и больше повторений, поэтому <code>TA*G</code> совпадает и с <code>TG</code>, где буквы <code>A</code> нет вовсе. Плюс требует хотя бы одно повторение. Вопросительный знак делает элемент необязательным: американское <code>color</code> и британское <code>colour</code>. Фигурные скобки задают точное число или диапазон. Квантификатор действует только на один элемент слева: на букву, класс или, как мы увидим, на группу в скобках.</p>
 <div class="table-wrap"><table>
@@ -152,7 +123,7 @@ print(len(r"\d"))
 <tr><td><code>{n,m}</code></td><td>от n до m</td><td><code>\d{1,3}</code></td><td><code>9</code>, <code>96</code>, <code>960</code></td></tr>
 </tbody>
 </table></div>
-<p>Квантификатор повторяет элемент слева: в <code>TA+G</code> повторяется только <code>A</code>.</p>
+<p>Квантификатор (quantifier) повторяет элемент слева: в <code>TA+G</code> повторяется только <code>A</code>.</p>
 <h3>Что значит <code>*</code> в шаблоне?</h3>
 <div class="anim" data-slide="S55" data-title="Что значит  *  в шаблоне?">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;"><aside class="note warn"><p><b>Кажется:</b> <code>*</code> значит «любые символы», как в имени файла <code>*.txt</code>.</p></aside><aside class="note" data-fx="in@1"><p><b>На самом деле:</b> <code>*</code> повторяет элемент слева 0 и более раз. <code>A*</code> совпадает даже с пустой строкой. «Любые символы» записываются <code>.*</code>.</p></aside></div>
@@ -160,7 +131,7 @@ print(len(r"\d"))
 <p>Звездочку вы видели в именах файлов: <code>*.txt</code> значит «любое имя с расширением txt». В регулярных выражениях у нее другой смысл. Сама по себе звездочка ничего не означает, она повторяет то, что стоит слева. Шаблон <code>A*</code> разрешает ноль букв <code>A</code>, поэтому совпадает даже с пустой строкой. Если нужно «что угодно», пишут точку со звездочкой: любой символ, сколько угодно раз.</p>
 <h3>Якоря <code>^</code> и <code>$</code></h3>
 <p>До сих пор каждый элемент шаблона совпадал с символом. Якоря устроены иначе: они проверяют место в строке. <code>^</code> требует, чтобы совпадение начиналось с начала строки, <code>$</code> требует, чтобы оно кончалось в конце. Сами якоря символов не забирают. Так строки FASTA легко отличить: заголовок начинается с <code>&gt;</code>, и шаблон <code>^&gt;</code> это проверяет. Если поставить оба якоря, шаблон должен описывать всю строку целиком.</p>
-<ul><li><code>^</code> совпадает в начале строки, <code>$</code> совпадает в конце строки.</li><li>Якорь (anchor) проверяет место и не забирает ни одного символа.</li><li><code>^&gt;</code> находит строку-заголовок FASTA: она начинается с <code>&gt;</code>.</li><li><code>TAA$</code> находит последовательность, которая кончается стоп-кодоном <code>TAA</code>.</li><li>Без якорей <code>[ACGT]{3}</code> найдет три буквы в любом месте строки.</li></ul>
+<ul><li><code>^</code> совпадает в начале строки, <code>$</code> совпадает в конце строки.</li><li>Якорь (anchor) проверяет место и не забирает ни одного символа.</li><li><code>^&gt;</code> находит строку-заголовок FASTA: она начинается с <code>&gt;</code>.</li><li><code>TAA$</code> находит последовательность, которая кончается буквами <code>TAA</code> (в рамке считывания это стоп-кодон).</li><li>Без якорей <code>[ACGT]{3}</code> найдет три буквы в любом месте строки.</li></ul>
 <div class="quiz" data-id="l08-q2" data-slide="S20">
 <p class="quiz-q">С какой строкой совпадет шаблон <code>^[ACGT]{3}$</code>?</p>
 <ul><li><code>"ACGT"</code></li><li data-correct><code>"ACG"</code></li><li><code>"acg"</code></li><li><code>"AC G"</code></li></ul>
@@ -168,7 +139,7 @@ print(len(r"\d"))
 </div>
 <h3>Экранирование метасимволов</h3>
 <p>Мы хотим найти номер доступа вместе с чертой после него. Пишем <code>P\d+|</code> и получаем странный результат: совпадение в позиции <code>(0, 0)</code>, то есть пустая строка в самом начале. Дело в том, что вертикальная черта в шаблоне значит «или»: левая часть <code>P\d+</code> или правая часть, а правая пустая. Пустая строка подходит уже в позиции 0, и поиск на этом закончился. Чтобы метасимвол стал обычным символом, перед ним ставят обратную косую черту. С <code>\|</code> шаблон находит <code>P12345|</code>. То же нужно для точки: <code>\.</code> значит саму точку.</p>
-<div class="runner" data-file="l08_19.py"><textarea>
+<div class="runner" data-file="l08_18.py"><textarea>
 import re
 h = "&gt;sp|P12345|GENE_HUMAN"
 m = re.search(r"P\d+|", h)
@@ -176,10 +147,10 @@ print(m.span())
 m = re.search(r"P\d+\|", h)
 print(m.group())
 </textarea></div>
-<ul><li><code>|</code> метасимвол «или»: <code>P\d+|</code> значит «<code>P\d+</code> или ничего», и пустая строка нашлась в начале</li><li><code>\|</code> и <code>\.</code> ищут сами символы <code>|</code> и <code>.</code></li></ul>
+<ul><li><code>|</code> означает «или», поэтому <code>P\d+|</code> значит «<code>P\d+</code> или ничего», и пустая строка нашлась в начале</li><li><code>\|</code> и <code>\.</code> ищут сами символы <code>|</code> и <code>.</code></li></ul>
 <h3>Группы и альтернатива</h3>
-<p>Найти совпадение мало, обычно нужна его часть. Круглые скобки образуют группу (group): все, что совпало внутри них, запоминается. Группы нумеруются по открывающим скобкам слева направо, начиная с единицы. Здесь первая группа взяла номер доступа, вторая взяла имя записи. Метод <code>.group()</code> без номера дает все совпадение вместе с чертами. Вторая польза скобок: они ограничивают «или». Шаблон <code>^&gt;(sp|tr)</code> значит «в начале <code>&gt;</code>, затем <code>sp</code> или <code>tr</code>».</p>
-<div class="runner" data-file="l08_20.py"><textarea>
+<p>Найти совпадение мало, обычно нужна его часть. Круглые скобки образуют группу (group): все, что совпало внутри них, запоминается. Группы нумеруются по открывающим скобкам слева направо, начиная с единицы. Здесь первая группа взяла номер доступа, вторая взяла имя записи. Метод <code>.group()</code> без номера дает все совпадение вместе с чертами. Вторая польза скобок: они ограничивают «или». Шаблон <code>^&gt;(sp|tr)</code> значит «в начале <code>&gt;</code>, затем <code>sp</code> или <code>tr</code>». Это два раздела базы UniProtKB, подробнее о них в блоке 5.</p>
+<div class="runner" data-file="l08_19.py"><textarea>
 import re
 h = "&gt;sp|P12345|GENE_HUMAN"
 p = r"\|(\w+)\|(\w+)"
@@ -190,20 +161,20 @@ print(m.group())
 m = re.search(r"^&gt;(sp|tr)", h)
 print(m.group(1))
 </textarea></div>
-<ul><li>Группа <code>( )</code> запоминает свою часть: <code>.group(1)</code>, <code>.group(2)</code> по номеру открывающей скобки, <code>.group()</code> совпадение целиком</li><li>скобки ограничивают <code>|</code>: <code>(sp|tr)</code> значит одно из двух</li></ul>
+<ul><li>Группа (group) <code>( )</code> запоминает свою часть: <code>.group(1)</code>, <code>.group(2)</code> берут ее по номеру открывающей скобки, <code>.group()</code> дает совпадение целиком</li><li>скобки ограничивают <code>|</code>: <code>(sp|tr)</code> значит одно из двух разделов UniProtKB, <code>sp</code> или <code>tr</code></li></ul>
 <div class="walk" data-slide="S56">
-<p class="task"><b>Задача 2.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<p class="task"><b>Задача 1.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
 <pre class="code">import re
 h = "&gt;sp|P12345|GENE_HUMAN"
 m = re.search(r"^&gt;\w+", h)
 print(m.group(), m.span())</pre>
-<div class="anim" data-id="l08-task2" data-title="Разбор задачи 2">
+<div class="anim" data-id="l08-task2" data-title="Разбор задачи 1">
 <div class="table-wrap"><table>
 <thead><tr><th>Шаг</th><th>Символ</th><th>Что делает шаблон</th></tr></thead>
 <tbody>
 <tr data-fx="in@1"><td>1</td><td><code>&gt;</code> (позиция 0)</td><td><code>^&gt;</code>: строка начинается с <code>&gt;</code></td></tr>
 <tr data-fx="in@2"><td>2</td><td><code>s</code>, <code>p</code></td><td><code>\w+</code> берет буквы</td></tr>
-<tr data-fx="in@3"><td>3</td><td>`</td><td>` (позиция 3)</td><td>не входит в <code>\w</code>: <code>\w+</code> останавливается</td></tr>
+<tr data-fx="in@3"><td>3</td><td><code>|</code> (позиция 3)</td><td>не входит в <code>\w</code>: <code>\w+</code> останавливается</td></tr>
 <tr data-fx="in@4"><td>4</td><td></td><td>совпадение <code>&gt;sp</code> с позиции 0 до 3</td></tr>
 </tbody>
 </table></div>
@@ -212,7 +183,7 @@ print(m.group(), m.span())</pre>
 <p data-fx="in@5">Типичные неверные ответы: <code>&gt;sp|P12345|GENE_HUMAN (0, 21)</code> (считают, что <code>\w</code> берет все), <code>sp (1, 3)</code> (забывают, что <code>&gt;</code> входит в совпадение), <code>&gt;sp (0, 2)</code> (конец включительно).</p>
 </div>
 <p>Запустите код и проверьте ответ.</p>
-<div class="runner" data-file="task_2.py"><textarea>
+<div class="runner" data-file="task_1.py"><textarea>
 import re
 h = "&gt;sp|P12345|GENE_HUMAN"
 m = re.search(r"^&gt;\w+", h)
@@ -227,21 +198,21 @@ print(m.group(), m.span())
 <p>Шаблоны мы составлять умеем. Теперь две новые функции модуля <code>re</code>: одна находит все совпадения, другая заменяет их.</p>
 <div class="ask" data-slide="S24">
 <p class="ask-q">Как найти все совпадения, а не только первое?</p>
-<div class="ask-a"><p>В задаче 1 строка <code>ATGCGC</code> содержала две пары <code>GC</code>, а <code>re.search()</code> нашла только первую. Можно было бы искать в цикле, каждый раз отрезая начало строки. Но у модуля <code>re</code> есть функция, которая делает это сама.</p></div>
+<div class="ask-a"><p>В строке <code>ATGCGC</code> две пары <code>GC</code>, а <code>re.search("GC", "ATGCGC")</code> найдет только первую. Можно было бы искать в цикле, каждый раз отрезая начало строки. Но у модуля <code>re</code> есть функция, которая делает это сама.</p></div>
 </div>
 <h3><code>re.findall()</code>: список совпадений</h3>
 <p>Строка <code>f</code> взята из заголовка UniProt: после названия белка там идут поля вида «ключ=значение». Функция <code>re.findall()</code> проходит по всей строке и собирает все совпадения в список. Шаблон <code>\d+</code> нашел три числа. Шаблон <code>[A-Z]{2}</code> нашел три пары заглавных букв, то есть ключи полей. Если совпадений нет, получаем пустой список. Это удобнее, чем <code>None</code>: по пустому списку можно пройти циклом, и ничего не сломается.</p>
-<div class="runner" data-file="l08_25.py"><textarea>
+<div class="runner" data-file="l08_24.py"><textarea>
 import re
 f = "OX=9606 PE=1 SV=1"
 print(re.findall(r"\d+", f))
 print(re.findall(r"[A-Z]{2}", f))
 print(re.findall(r"Q", f))
 </textarea></div>
-<ul><li><code>re.findall(шаблон, текст)</code> возвращает список всех совпадений, каждое строкой</li><li>совпадений нет: пустой список <code>[]</code>, а не <code>None</code></li></ul>
+<ul><li><code>re.findall(шаблон, текст)</code> возвращает список всех совпадений, каждое строкой</li><li>совпадений нет: пустой список <code>[]</code>, а не <code>None</code></li><li>поля UniProt: <code>OX</code> (номер организма в NCBI), <code>PE</code> (уровень доказательности белка), <code>SV</code> (версия последовательности)</li></ul>
 <h3><code>re.findall()</code> с группами</h3>
 <p>Это поля настоящей записи UniProt, инсулина человека. Шаблон <code>(\w+)=(\w+)</code> описывает поле: слово, знак равенства, слово. Когда в шаблоне есть группы, <code>re.findall()</code> кладет в список не совпадение целиком, а группы. Групп две, поэтому каждый элемент списка кортеж из двух строк. Такой список пар <code>dict()</code> превращает в словарь, как в лекции 6. Посмотрите на <code>OS</code>: организм называется <code>Homo sapiens</code>, а мы получили только <code>Homo</code>. Пробел не входит в <code>\w</code>, и группа на нем остановилась.</p>
-<div class="runner" data-file="l08_26.py"><textarea>
+<div class="runner" data-file="l08_25.py"><textarea>
 import re
 f = "OS=Homo sapiens OX=9606 GN=INS PE=1 SV=1"
 p = r"(\w+)=(\w+)"
@@ -249,7 +220,7 @@ pairs = re.findall(p, f)
 print(pairs)
 print(dict(pairs))
 </textarea></div>
-<ul><li>с группами в списке не совпадение целиком, а группы: при двух группах каждый элемент кортеж</li><li><code>dict()</code> собирает из пар словарь; у <code>OS</code> осталось только <code>Homo</code>: <code>\w</code> не включает пробел</li></ul>
+<ul><li>с группами в список идут группы, а не совпадения; при двух группах элементы становятся кортежами</li><li><code>dict()</code> собирает из пар словарь; у <code>OS</code> (организм) осталось только <code>Homo</code>: <code>\w</code> не включает пробел</li></ul>
 <div class="quiz" data-id="l08-q3" data-slide="S28">
 <p class="quiz-q">Что вернет <code>re.findall(r"(A)(T)", "ATGAT")</code>?</p>
 <ul><li><code>['AT', 'AT']</code></li><li><code>['A', 'T', 'A', 'T']</code></li><li><code>[('AT',), ('AT',)]</code></li><li data-correct><code>[('A', 'T'), ('A', 'T')]</code></li></ul>
@@ -257,7 +228,7 @@ print(dict(pairs))
 </div>
 <h3><code>re.sub()</code>: замена по шаблону</h3>
 <p>Метод <code>.replace()</code> из лекции 2 заменяет одну известную подстроку. Функция <code>re.sub()</code> заменяет все, что подходит под шаблон. В первой строке мы заменили неоднозначные коды IUPAC <code>R</code> и <code>Y</code> на <code>N</code>, то есть на «любое основание». Во второй строке <code>\s+</code> нашел пробел и перевод строки, и мы склеили последовательность в одну строку. Строка, как всегда, не меняется на месте: <code>re.sub()</code> возвращает новую.</p>
-<div class="runner" data-file="l08_28.py"><textarea>
+<div class="runner" data-file="l08_27.py"><textarea>
 import re
 seq = "ACGTRYACG"
 print(re.sub(r"[^ACGT]", "N", seq))
@@ -267,11 +238,11 @@ print(re.sub(r"X", "N", seq))
 </textarea></div>
 <ul><li><code>re.sub(шаблон, замена, текст)</code> заменяет все совпадения и возвращает новую строку</li><li>совпадений нет: строка возвращается без изменений</li></ul>
 <div class="walk" data-slide="S29">
-<p class="task"><b>Задача 3.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<p class="task"><b>Задача 2.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
 <pre class="code">import re
 s = "baaac aa"
 print(re.sub(r"a+", "-", s))</pre>
-<div class="anim" data-id="l08-task3" data-title="Разбор задачи 3">
+<div class="anim" data-id="l08-task3" data-title="Разбор задачи 2">
 <div class="table-wrap"><table>
 <thead><tr><th>Шаг</th><th>Совпадение <code>a+</code></th><th>Строка после замены</th></tr></thead>
 <tbody>
@@ -285,7 +256,7 @@ print(re.sub(r"a+", "-", s))</pre>
 <p data-fx="in@4">Типичные неверные ответы: <code>b---c --</code> (замена по одной букве, как было бы с шаблоном <code>a</code>), <code>b-c aa</code> (замена только первого совпадения).</p>
 </div>
 <p>Запустите код и проверьте ответ.</p>
-<div class="runner" data-file="task_3.py"><textarea>
+<div class="runner" data-file="task_2.py"><textarea>
 import re
 s = "baaac aa"
 print(re.sub(r"a+", "-", s))
@@ -316,13 +287,13 @@ print(m.group(1))</pre>
 <pre class="out" data-fx="in@4">Homo sapiens OX=9606 GN=INS PE=1</pre>
 </div>
 <p>Запустите пример и сравните вывод с разбором.</p>
-<div class="runner" data-file="l08_33.py"><textarea>
+<div class="runner" data-file="l08_32.py"><textarea>
 import re
 f = "OS=Homo sapiens OX=9606 GN=INS PE=1 SV=1"
 m = re.search(r"OS=(.+) [A-Z]{2}=", f)
 print(m.group(1))
 </textarea></div>
-<ul><li><code>*</code> и <code>+</code> жадные (greedy): берут как можно больше, а если хвост шаблона не совпал, отступают по символу: это возврат (backtracking)</li></ul>
+<ul><li><code>*</code> и <code>+</code> жадные (greedy): берут как можно больше</li><li>если хвост (часть шаблона после квантификатора) не совпал, они отступают по символу, и это называют возвратом (backtracking)</li></ul>
 <h3>Ленивый квантификатор vs класс с отрицанием</h3>
 <p>Есть два способа остановить захват. Первый: поставить после квантификатора вопросительный знак. <code>+?</code> ленивый: он берет один символ и каждый раз проверяет, не совпадает ли уже хвост <code> [A-Z]{2}=</code>. Первым хвосту подходит <code> OX=</code>. Второй способ: сузить класс. <code>[^=]+</code> значит «любые символы, кроме знака равенства», поэтому он не может перескочить в следующее поле. Он захватывает <code>Homo sapiens OX</code>, упирается в <code>=</code> и отступает, чтобы совпал хвост <code> OX=</code>. Оба шаблона дают <code>Homo sapiens</code>.</p>
 <div class="anim" data-slide="S34" data-title="Ленивый квантификатор vs класс с отрицанием">
@@ -352,7 +323,7 @@ print(re.search(p2, f).group(1))</pre>
 <p data-fx="in@3"><code>[^=]+</code> доходит до <code>=</code> после <code>OX</code> и отступает на три символа, чтобы совпал хвост <code> OX=</code>.</p>
 </div>
 <p>Запустите пример и сравните вывод с разбором.</p>
-<div class="runner" data-file="l08_34.py"><textarea>
+<div class="runner" data-file="l08_33.py"><textarea>
 import re
 f = "OS=Homo sapiens OX=9606 GN=INS PE=1 SV=1"
 p1 = r"OS=(.+?) [A-Z]{2}="
@@ -377,20 +348,20 @@ print(re.search(r"GENE", h))</pre>
 <p><b>В чем ошибка:</b> <code>re.match(r"GENE", h)</code> печатает <code>None</code>, хотя <code>GENE</code> в строке есть; <code>re.search()</code> находит его на позиции 11.</p>
 <p><b>Почему так устроено:</b> <code>re.match()</code> проверяет совпадение только в начале строки, а <code>re.search()</code> ищет по всей строке.</p></aside>
 <h3>Шаблон без <code>r</code></h3>
-<p>Граница слова <code>\b</code> нужна, чтобы найти <code>INS</code> отдельным словом, а не внутри другого. Пишем шаблон без <code>r</code>, и получаем <code>None</code> без всякого предупреждения. Причина в том, что <code>\b</code> для Python уже знакомая последовательность: это управляющий символ backspace с кодом 8. В <code>re</code> попадает не граница слова, а этот невидимый символ, и его в строке нет. С <code>r</code> шаблон работает и находит <code>INS</code> в поле <code>GN=INS</code>.</p>
+<p>Граница слова <code>\b</code> нужна, чтобы найти <code>INS</code> отдельным словом, а не внутри другого. Пишем шаблон без <code>r</code>, и получаем <code>None</code> без всякого предупреждения. Причина в том, что <code>\b</code> для Python уже знакомая последовательность: это управляющий символ backspace с кодом 8. В <code>re</code> попадает не граница слова, а этот невидимый символ, и его в строке нет. С <code>r</code> шаблон работает: второй <code>print()</code> показывает совпадение <code>INS</code> на позиции 3, в поле <code>GN=INS</code>; это написано и в выноске. Слово backspace не путайте с возвратом из прошлого блока: это управляющий символ, а не шаг поиска.</p>
 <aside class="note warn"><pre class="code">import re
 f = "GN=INS PE=1"
 print(re.search("\bINS\b", f))
 print(re.search(r"\bINS\b", f))</pre>
-<p><b>В чем ошибка:</b> без <code>r</code> первый <code>print()</code> печатает <code>None</code>: <code>"\b"</code> превратился в backspace.</p>
+<p><b>В чем ошибка:</b> без <code>r</code> печатается <code>None</code>: <code>"\b"</code> стал управляющим символом backspace (код 8). С <code>r</code> найден <code>INS</code> на позиции 3.</p>
 <p><b>Почему так устроено:</b> Python обрабатывает <code>\</code> раньше, чем строка попадет в <code>re</code>.</p></aside>
 <div class="walk" data-slide="S21">
-<p class="task"><b>Задача 4.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<p class="task"><b>Задача 3.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
 <pre class="code">import re
 p = r"(\w+)_(\w+)"
 m = re.search(p, "GENE_HUMAN")
 print(m.group(1), m.group(2))</pre>
-<div class="anim" data-id="l08-task4" data-title="Разбор задачи 4">
+<div class="anim" data-id="l08-task4" data-title="Разбор задачи 3">
 <div class="table-wrap"><table>
 <thead><tr><th>Шаг</th><th>Группа 1</th><th>Что дальше</th></tr></thead>
 <tbody>
@@ -405,7 +376,7 @@ print(m.group(1), m.group(2))</pre>
 <p data-fx="in@5">Типичные неверные ответы: <code>GENE_HUMAN</code> и пустая строка (забывают про возврат), ошибка <code>AttributeError</code> (думают, что совпадения нет, раз <code>\w+</code> съела <code>_</code>).</p>
 </div>
 <p>Запустите код и проверьте ответ.</p>
-<div class="runner" data-file="task_4.py"><textarea>
+<div class="runner" data-file="task_3.py"><textarea>
 import re
 p = r"(\w+)_(\w+)"
 m = re.search(p, "GENE_HUMAN")
@@ -413,11 +384,11 @@ print(m.group(1), m.group(2))
 </textarea></div>
 </div>
 <div class="walk" data-slide="S38">
-<p class="task"><b>Задача 5.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<p class="task"><b>Задача 4.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
 <pre class="code">import re
 s = "AGTACT"
 print(re.findall(r"A.*?T", s))</pre>
-<div class="anim" data-id="l08-task5" data-title="Разбор задачи 5">
+<div class="anim" data-id="l08-task5" data-title="Разбор задачи 4">
 <div class="table-wrap"><table>
 <thead><tr><th>Шаг</th><th>Позиция</th><th>Что происходит</th></tr></thead>
 <tbody>
@@ -431,7 +402,7 @@ print(re.findall(r"A.*?T", s))</pre>
 <p data-fx="in@4">Типичные неверные ответы: <code>['AGTACT']</code> (не замечают <code>?</code>), <code>['AGT']</code> (путают с <code>re.search()</code>).</p>
 </div>
 <p>Запустите код и проверьте ответ.</p>
-<div class="runner" data-file="task_5.py"><textarea>
+<div class="runner" data-file="task_4.py"><textarea>
 import re
 s = "AGTACT"
 print(re.findall(r"A.*?T", s))
@@ -444,25 +415,28 @@ print(re.findall(r"A.*?T", s))
 <h2>Заголовки FASTA, мотивы, идентификаторы</h2>
 <p>Последний блок собирает все вместе. Мы разберем заголовок UniProt по полям, достанем номера доступа из файла FASTA и найдем мотив в последовательности белка.</p>
 <h3>Заголовок UniProt по полям</h3>
-<p>Это заголовок записи инсулина человека в UniProt. До первого пробела идут три поля через вертикальную черту. Первое поле говорит, из какого раздела база: <code>sp</code> значит Swiss-Prot, проверенные записи, <code>tr</code> значит TrEMBL, записи без ручной проверки. Второе поле номер доступа, третье имя записи: мнемоника белка, подчеркивание и мнемоника вида. После пробела идут название белка и поля «ключ=значение», которые мы уже разбирали. Под каждым полем написана часть шаблона, который его достает.</p>
+<p>Это заголовок записи инсулина человека в UniProt. До первого пробела идут три поля через вертикальную черту. Первое поле говорит, из какого раздела UniProtKB взята запись: <code>sp</code> значит Swiss-Prot, проверенные записи, <code>tr</code> значит TrEMBL, записи без ручной проверки. Второе поле номер доступа, третье имя записи: мнемоника белка, подчеркивание и мнемоника вида. После пробела идут название белка и поля «ключ=значение», которые мы уже разбирали. Под каждым полем написана часть шаблона, который его достает.</p>
 <div class="anim" data-slide="S41" data-title="Заголовок UniProt по полям">
-<p style="font: 12.5px/2.2 var(--f-mono); white-space: pre; overflow-x: auto; margin: 0 0 8px;">&gt;<span data-fx="mark@1">sp</span>|<span data-fx="mark@1">P01308</span>|<span data-fx="mark@1">INS_HUMAN</span> <span data-fx="ok@2">Insulin</span> <span data-fx="ok@2">OS=Homo sapiens</span> OX=9606 <span data-fx="ok@2">GN=INS</span> PE=1 SV=1</p>
+<p style="font: 12.5px/2.2 var(--f-mono); white-space: pre; overflow-x: auto; margin: 0 0 8px;">&gt;<span data-fx="mark@1">sp</span>|<span data-fx="mark@1">P01308</span>|<span data-fx="mark@1">INS_HUMAN</span> <span data-fx="ok@2">Insulin</span> <span data-fx="ok@2">OS=Homo sapiens</span> <span data-fx="ok@2">OX=9606</span> <span data-fx="ok@2">GN=INS</span> <span data-fx="ok@2">PE=1</span> <span data-fx="ok@2">SV=1</span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>поле</th><th>что это</th><th>часть шаблона</th></tr></thead>
 <tbody>
-<tr data-fx="in@1"><td><code>sp</code></td><td>база: <code>sp</code> (Swiss-Prot) или <code>tr</code> (TrEMBL)</td><td><code>(sp|tr)</code></td></tr>
+<tr data-fx="in@1"><td><code>sp</code></td><td>раздел базы, Swiss-Prot или TrEMBL</td><td><code>(sp|tr)</code></td></tr>
 <tr data-fx="in@1"><td><code>P01308</code></td><td>номер доступа</td><td><code>([^|]+)</code></td></tr>
-<tr data-fx="in@1"><td><code>INS_HUMAN</code></td><td>имя записи: белок <code>_</code> вид</td><td><code>(\w+)</code></td></tr>
+<tr data-fx="in@1"><td><code>INS_HUMAN</code></td><td>имя записи, белок <code>_</code> вид</td><td><code>(\w+)</code></td></tr>
 <tr data-fx="in@1"><td><code>|</code></td><td>разделитель полей</td><td><code>\|</code></td></tr>
 <tr data-fx="in@2"><td><code>Insulin</code></td><td>название белка</td><td></td></tr>
 <tr data-fx="in@2"><td><code>OS=Homo sapiens</code></td><td>организм</td><td></td></tr>
+<tr data-fx="in@2"><td><code>OX=9606</code></td><td>номер организма в NCBI</td><td></td></tr>
 <tr data-fx="in@2"><td><code>GN=INS</code></td><td>имя гена</td><td></td></tr>
+<tr data-fx="in@2"><td><code>PE=1</code></td><td>доказательность</td><td></td></tr>
+<tr data-fx="in@2"><td><code>SV=1</code></td><td>версия</td><td></td></tr>
 </tbody>
 </table></div>
 </div>
 <h3>Номер доступа и имя записи из всех заголовков</h3>
 <p>Файлы мы пока не читаем, поэтому текст FASTA задан строкой в тройных кавычках. Метод <code>.splitlines()</code> делит его на строки, и мы проходим по ним циклом. Шаблон с якорем <code>^&gt;</code> совпадает только с заголовками. Для строк последовательности <code>re.search()</code> возвращает <code>None</code>, и проверка <code>is not None</code> их пропускает. Из заголовка берем вторую и третью группы: номер доступа и имя записи. Номер доступа берем классом <code>[^|]+</code>, то есть всем до следующей черты: у изоформ белка номер записан с дефисом, например <code>Q4R572-2</code>, а дефис в <code>\w</code> не входит.</p>
-<div class="runner" data-file="l08_43.py"><textarea>
+<div class="runner" data-file="l08_42.py"><textarea>
 import re
 fasta = """&gt;sp|P01308|INS_HUMAN Insulin
 MALWMRLLPLLALLALWGPDPAAA
@@ -474,14 +448,15 @@ for line in fasta.splitlines():
     if m is not None:
         print(m.group(2), m.group(3))
 </textarea></div>
-<ul><li><code>.splitlines()</code> делит текст на строки, символы <code>\n</code> в них не попадают</li><li>строки последовательности не начинаются с <code>&gt;</code>: <code>re.search()</code> дает <code>None</code>, и <code>if</code> их пропускает</li><li><code>[^|]+</code> берет все до черты, а <code>\w+</code> не взял бы дефис в номере изоформы <code>Q4R572-2</code></li></ul>
+<ul><li><code>.splitlines()</code> делит текст на строки без <code>\n</code></li><li>строки последовательности дают <code>None</code>, и <code>if</code> их пропускает</li><li><code>[^|]+</code> берет все до черты (в классе ее не экранируют) и не теряет дефис изоформы <code>Q4R572-2</code></li><li>вторая запись учебная</li></ul>
 <h3>Как номер доступа описывает сам UniProt</h3>
-<p>Вернемся к вопросу из начала лекции. UniProt сам описывает номера доступа регулярным выражением, и теперь мы можем его прочитать. Слева от черты форма из шести знаков: буква <code>O</code>, <code>P</code> или <code>Q</code>, цифра, три буквы или цифры, цифра. Справа другая форма: буква из остальных, цифра и блок из четырех знаков, повторенный один или два раза, поэтому справа и 6, и 10 знаков. Класс <code>[A-NR-Z]</code> состоит из двух диапазонов: все буквы, кроме <code>O</code>, <code>P</code> и <code>Q</code>. В заголовке FASTA такая строгость не нужна: мы знаем, что номер стоит между чертами. Она нужна, когда номер спрятан в обычном тексте.</p>
+<p>Вернемся к вопросу из начала лекции. UniProt сам описывает номера доступа регулярным выражением, и теперь мы можем его прочитать. Слева от черты форма из шести знаков: буква <code>O</code>, <code>P</code> или <code>Q</code>, цифра, три буквы или цифры, цифра. Справа другая форма: буква из остальных, цифра и блок из четырех знаков в скобках. Квантификатор <code>{1,2}</code> стоит после скобки и повторяет весь блок один или два раза, поэтому справа и 6, и 10 знаков. Класс <code>[A-NR-Z]</code> состоит из двух диапазонов: все буквы, кроме <code>O</code>, <code>P</code> и <code>Q</code>. В заголовке FASTA такая строгость не нужна: мы знаем, что номер стоит между чертами. Она нужна, когда номер спрятан в обычном тексте, как во фразе из начала лекции. Чтобы найти оба номера, нужен <code>re.findall()</code>. Но в шаблоне есть группа, а с группами <code>re.findall()</code> возвращает группы, как мы видели в блоке 3. Поэтому весь шаблон берут в скобки: тогда первая группа и есть номер, и он стоит первым в каждом кортеже.</p>
 <ul><li>UniProt публикует шаблон номера доступа:</li></ul>
 <pre class="code">[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}</pre>
-<ul><li>Слева от <code>|</code>: 6 знаков, первая буква <code>O</code>, <code>P</code> или <code>Q</code> (<code>P12345</code>).</li><li>Справа: 6 или 10 знаков, первая буква из <code>[A-NR-Z]</code>, то есть любая другая (<code>A2BC19</code>, <code>A0A023GPI8</code>).</li><li>В заголовке хватает <code>[^|]+</code> между <code>|</code>: место поля известно.</li><li>Во фразе из начала лекции разделителей нет, и <code>re.search()</code> с этим шаблоном находит <code>P12345</code>.</li></ul>
+<ul><li>Слева от <code>|</code>: 6 знаков, первая буква <code>O</code>, <code>P</code> или <code>Q</code> (<code>P12345</code>).</li><li>Справа: другая буква, цифра и блок из 4 знаков, повторенный <code>{1,2}</code> раза: 6 или 10 знаков (<code>A2BC19</code>, <code>A0A023GPI8</code>).</li><li>В заголовке хватает <code>[^|]+</code> между <code>|</code>.</li><li>Во фразе из начала лекции оба номера дает <code>re.findall()</code> с шаблоном в скобках, номер стоит первым в кортеже:</li></ul>
+<p><code>[('P12345', ''), ('A0A023GPI8', 'GPI8')]</code></p>
 <h3>PROSITE vs регулярное выражение Python</h3>
-<p>Биологи описывали мотивы белков шаблонами задолго до Python. База PROSITE использует свою нотацию, но по смыслу это те же классы символов и квантификаторы. Квадратные скобки значат одно и то же. Фигурные скобки в PROSITE значат «кроме», а в Python это класс с отрицанием <code>[^...]</code>. <code>x</code> значит любой остаток, это наша точка. Повтор пишется в круглых скобках, в Python в фигурных. Дефисы только разделяют элементы, их просто убирают. Коды IUPAC из лекции 3 тоже переводятся в классы.</p>
+<p>Биологи описывали мотивы белков шаблонами задолго до Python. База PROSITE использует свою нотацию, но по смыслу это те же классы символов и квантификаторы. Квадратные скобки значат одно и то же. Фигурные скобки в PROSITE значат «кроме», а в Python это класс с отрицанием <code>[^...]</code>. <code>x</code> значит любой остаток, это наша точка. Повтор пишется в круглых скобках, в Python в фигурных. Дефисы только разделяют элементы, их просто убирают. Точка в PROSITE ставится в конце паттерна, ее тоже убирают: в Python точка значит любой символ, и шаблон молча потребовал бы лишний остаток. Коды IUPAC из лекции 3 тоже переводятся в классы.</p>
 <p>Мотив: короткий участок последовательности определенного вида; база PROSITE записывает мотивы белков паттернами (так PROSITE называет шаблон, pattern).</p>
 <div class="table-wrap"><table>
 <thead><tr><th>PROSITE</th><th>Смысл</th><th>Python</th></tr></thead>
@@ -492,6 +467,7 @@ for line in fasta.splitlines():
 <tr><td><code>x(2,4)</code></td><td>от 2 до 4 любых остатков</td><td><code>.{2,4}</code></td></tr>
 <tr><td><code>&lt;</code>, <code>&gt;</code></td><td>начало и конец последовательности</td><td><code>^</code>, <code>$</code></td></tr>
 <tr><td><code>-</code></td><td>разделитель элементов</td><td>убрать</td></tr>
+<tr><td><code>.</code> в конце</td><td>конец паттерна</td><td>убрать</td></tr>
 </tbody>
 </table></div>
 <p>Коды IUPAC переводятся так же: <code>R</code> (A или G) → <code>[AG]</code>, <code>Y</code> (C или T) → <code>[CT]</code>.</p>
@@ -501,8 +477,8 @@ for line in fasta.splitlines():
 <p class="quiz-why">Дефисы убираются, <code>x</code> становится <code>.</code>, а <code>{P}</code> становится <code>[^P]</code>: в Python фигурные скобки задают повтор, а не «кроме». Вариант а выбирают те, кто думает, что <code>re</code> понимает нотацию PROSITE. Вариант г (<code>[ST].{P}</code>) самый коварный: остальные элементы переведены, а <code>{P}</code> оставлен; в Python это литералы <code>{</code>, <code>P</code>, <code>}</code>. Вариант в выбирают те, кто путает <code>x</code> с буквой и забывает <code>^</code>.</p>
 </div>
 <h3>Мотив N-гликозилирования</h3>
-<p>Мотив N-гликозилирования отмечает место, где к белку может присоединиться углевод. В PROSITE он записан как <code>N-{P}-[ST]-{P}</code>: аспарагин, любой остаток кроме пролина, серин или треонин, снова не пролин. Переводим по таблице и ищем в учебной последовательности. Функция <code>re.findall()</code> нашла <code>NNST</code>, а <code>.start() + 1</code> дает позицию 3 в нумерации Rosalind. Но посмотрите на строку: с позиции 4 начинается <code>NSTA</code>, и он тоже подходит под мотив. Куда он делся?</p>
-<div class="runner" data-file="l08_47.py"><textarea>
+<p>Мотив N-гликозилирования отмечает место, где к белку может присоединиться углевод. В PROSITE он записан как <code>N-{P}-[ST]-{P}.</code>: аспарагин, любой остаток кроме пролина, серин или треонин, снова не пролин, а точка заканчивает паттерн. Переводим по таблице и ищем в учебной последовательности. Функция <code>re.findall()</code> нашла <code>NNST</code>, а <code>.start() + 1</code> дает позицию 3 в нумерации Rosalind. Но посмотрите на строку: с позиции 4 начинается <code>NSTA</code>, и он тоже подходит под мотив. Куда он делся?</p>
+<div class="runner" data-file="l08_46.py"><textarea>
 import re
 seq = "MKNNSTAQ"
 p = r"N[^P][ST][^P]"
@@ -510,36 +486,43 @@ print(re.findall(p, seq))
 m = re.search(p, seq)
 print(m.start() + 1)
 </textarea></div>
-<ul><li>паттерн PROSITE <code>N-{P}-[ST]-{P}</code> в Python: <code>N[^P][ST][^P]</code></li><li>Rosalind считает позиции с 1, отсюда <code>.start() + 1</code>; но <code>NSTA</code> с позиции 4 тоже мотив, а в списке его нет</li></ul>
+<ul><li>мотив N-гликозилирования: место присоединения углевода</li><li>паттерн PROSITE <code>N-{P}-[ST]-{P}.</code> в Python: <code>N[^P][ST][^P]</code></li><li>Rosalind (сайт задач по биоинформатике) считает позиции с 1: <code>.start() + 1</code></li><li><code>NSTA</code> с позиции 4 тоже мотив, а в списке его нет</li></ul>
 <h3>Все ли вхождения находит <code>re.findall()</code>?</h3>
 <div class="anim" data-slide="S45" data-title="Все ли вхождения находит  re.findall() ?">
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;"><aside class="note warn"><p><b>Кажется:</b> <code>re.findall()</code> находит все вхождения мотива.</p></aside><aside class="note" data-fx="in@1"><p><b>На самом деле:</b> Только неперекрывающиеся: поиск продолжается после конца совпадения. <code>ATAT</code> в <code>GATATATGCATATACTT</code> дает 2 совпадения, а Rosalind ждет 3 позиции: 2, 4, 10. По той же причине пропущен <code>NSTA</code>.</p></aside></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;"><aside class="note warn"><p><b>Кажется:</b> <code>re.findall()</code> находит все вхождения.</p></aside><aside class="note" data-fx="in@1"><p><b>На самом деле:</b> Только неперекрывающиеся: поиск идет с конца совпадения. <code>ATAT</code> в <code>GATATATGCATATACTT</code> дает 2 совпадения, а позиций три: 2, 4, 10. Все позиции: цикл по <code>i</code> и <code>re.search()</code> с <code>^</code> по <code>s[i:]</code>.</p></aside></div>
 </div>
-<p>Задачу SUBS с Rosalind мы решали в лекции 5. В строке <code>GATATATGCATATACTT</code> мотив <code>ATAT</code> начинается на позициях 2, 4 и 10. Первое и второе вхождения перекрываются: у них общие буквы <code>AT</code>. Функция <code>re.findall()</code> после совпадения продолжает поиск с его конца, поэтому второе вхождение она не видит. Для задач с перекрывающимися мотивами одного <code>re.findall()</code> мало.</p>
-<div class="walk" data-slide="S47">
-<p class="task"><b>Задача 6.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
-<p>Мотив <code>GARTC</code> с кодом IUPAC <code>R</code> записан шаблоном <code>GA[AG]TC</code>.</p>
+<p>Задачу SUBS с Rosalind мы решали в лекции 4. В строке <code>GATATATGCATATACTT</code> мотив <code>ATAT</code> начинается на позициях 2, 4 и 10. Первое и второе вхождения перекрываются: у них общие буквы <code>AT</code>. Функция <code>re.findall()</code> после совпадения продолжает поиск с его конца, поэтому второе вхождение она не видит. Для задач с перекрывающимися мотивами одного <code>re.findall()</code> мало. Помогает цикл из лекции 4: перебираем позиции <code>i</code> и проверяем, начинается ли мотив прямо здесь, то есть ищем в срезе <code>s[i:]</code> шаблон с якорем <code>^</code>.</p>
+<div class="walk" data-slide="S58">
+<p class="task"><b>Задача 5.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
 <pre class="code">import re
-s = "GAATCGAGTCGACTC"
-print(re.findall(r"GA[AG]TC", s))</pre>
-<div class="anim" data-id="l08-task6" data-title="Разбор задачи 6">
+p = r"^&gt;(sp|tr)\|([^|]+)\|(\w+)"
+h = "&gt;tr|Q3SA23|Q3SA23_9HIV1 Nef"
+m = re.search(p, h)
+print(m.group(1), m.group(2))
+print(m.group(3))</pre>
+<div class="anim" data-id="l08-trembl" data-title="Разбор задачи 5">
 <div class="table-wrap"><table>
-<thead><tr><th>Шаг</th><th>Позиция</th><th>Фрагмент</th><th>Совпал?</th></tr></thead>
+<thead><tr><th>Шаг</th><th>Где в заголовке</th><th>Что берет шаблон</th></tr></thead>
 <tbody>
-<tr data-fx="in@1"><td>1</td><td>0</td><td><code>GAATC</code></td><td>да: <code>A</code> входит в <code>[AG]</code></td></tr>
-<tr data-fx="in@2"><td>2</td><td>5</td><td><code>GAGTC</code></td><td>да: <code>G</code> входит в <code>[AG]</code></td></tr>
-<tr data-fx="in@3"><td>3</td><td>10</td><td><code>GACTC</code></td><td>нет: <code>C</code> не входит в <code>[AG]</code></td></tr>
+<tr data-fx="in@1"><td>1</td><td>начало <code>&gt;tr</code></td><td>группа 1 берет <code>tr</code>: шаблон пускает <code>sp</code> и <code>tr</code></td></tr>
+<tr data-fx="in@2"><td>2</td><td>за 1-й чертой</td><td>группа 2 <code>[^|]+</code> берет <code>Q3SA23</code> до черты</td></tr>
+<tr data-fx="in@3"><td>3</td><td>за 2-й чертой</td><td>группа 3 <code>\w+</code> берет <code>Q3SA23_9HIV1</code>: <code>_</code> входит в <code>\w</code></td></tr>
+<tr data-fx="in@4"><td>4</td><td>пробел</td><td>пробел не входит в <code>\w</code>: конец совпадения</td></tr>
 </tbody>
 </table></div>
-<pre class="out" data-fx="in@4">['GAATC', 'GAGTC']</pre>
-<p data-fx="in@4"><code>['GAATC', 'GAGTC']</code>: код <code>R</code> значит <code>A</code> или <code>G</code>, то есть класс <code>[AG]</code>, а <code>C</code> в него не входит.</p>
-<p data-fx="in@4">Типичные неверные ответы: <code>['GAATC', 'GAGTC', 'GACTC']</code> (считают, что <code>[AG]</code> пускает любую букву), <code>['GAATC']</code> (путают с <code>re.search()</code>).</p>
+<pre class="out" data-fx="in@5">tr Q3SA23
+Q3SA23_9HIV1</pre>
+<p data-fx="in@5"><code>tr Q3SA23</code> и <code>Q3SA23_9HIV1</code>: номер доступа во второй группе, имя записи в третьей; у записей TrEMBL имя начинается с номера доступа.</p>
+<p data-fx="in@5">Типичные неверные ответы: <code>AttributeError</code> (думают, что шаблон пускает только <code>sp</code>), <code>Q3SA23</code> в третьей строке (думают, что <code>_</code> останавливает <code>\w+</code>), <code>Q3SA23_9HIV1 Nef</code> (думают, что <code>\w</code> берет и пробел).</p>
 </div>
 <p>Запустите код и проверьте ответ.</p>
-<div class="runner" data-file="task_6.py"><textarea>
+<div class="runner" data-file="task_5.py"><textarea>
 import re
-s = "GAATCGAGTCGACTC"
-print(re.findall(r"GA[AG]TC", s))
+p = r"^&gt;(sp|tr)\|([^|]+)\|(\w+)"
+h = "&gt;tr|Q3SA23|Q3SA23_9HIV1 Nef"
+m = re.search(p, h)
+print(m.group(1), m.group(2))
+print(m.group(3))
 </textarea></div>
 </div>
 <aside class="note"><p><b>Коротко о разделе</b></p><ol></ol></aside>
@@ -547,13 +530,33 @@ print(re.findall(r"GA[AG]TC", s))
 
 <section id="summary">
 <h2>Итоги лекции</h2>
-<p>Подведем итог. Мы начали с вопроса, как найти строку, о которой известен только ее вид. Ответ: описать вид шаблоном и отдать его модулю <code>re</code>. Три функции покрывают почти все задачи: найти первое, найти все, заменить. Группы достают из совпадения нужную часть, а ленивые квантификаторы и классы с отрицанием не дают шаблону захватить лишнее. Три типичные ошибки: <code>re.match()</code> вместо <code>re.search()</code>, шаблон без <code>r</code> и метасимвол без <code>\</code>. На практике вы будете разбирать заголовки и искать мотивы, а в лекции 9 читать для этого настоящие файлы FASTA.</p>
-<ul><li>Шаблон описывает вид строки.</li><li><code>re.search()</code> находит первое, <code>re.findall()</code> все, <code>re.sub()</code> заменяет.</li><li>Группы <code>( )</code> достают часть совпадения.</li><li>Жадность ограничивают <code>*?</code>, <code>+?</code> или класс <code>[^…]</code>.</li><li>Типичные ошибки: <code>re.match()</code> вместо <code>re.search()</code>, шаблон без <code>r</code>, <code>|</code> без <code>\</code>.</li><li>Заголовок UniProt и мотив PROSITE разбираются шаблоном.</li></ul>
+<p>Подведем итог. Мы начали с вопроса, как найти строку, о которой известен только ее вид. Ответ: описать вид шаблоном и отдать его модулю <code>re</code>. Три функции покрывают почти все задачи: найти первое, найти все, заменить. Группы достают из совпадения нужную часть, а ленивые квантификаторы и классы с отрицанием не дают шаблону захватить лишнее. Результат <code>re.search()</code> проверяем на <code>None</code>, прежде чем брать <code>.group()</code>. Четыре типичные ошибки: <code>re.match()</code> вместо <code>re.search()</code>, шаблон без <code>r</code>, метасимвол без <code>\</code> и перекрывающиеся вхождения, которые <code>re.findall()</code> не видит. На практике вы будете разбирать заголовки и искать мотивы, а в лекции 9 читать для этого настоящие файлы FASTA.</p>
+<ul><li>Шаблон описывает вид строки.</li><li><code>search()</code> находит первое (проверяем на <code>None</code>), <code>findall()</code> все, <code>sub()</code> заменяет.</li><li>Группы <code>( )</code> достают часть совпадения.</li><li>Жадность ограничивают <code>*?</code>, <code>+?</code> или классом <code>[^…]</code>.</li><li>Ошибки: <code>match()</code> вместо <code>search()</code>, шаблон без <code>r</code>, <code>|</code> без <code>\</code>, потерянные перекрывания.</li><li>Заголовок UniProt разбирают, а мотив PROSITE ищут шаблоном.</li></ul>
 </section>
 
 <section id="self-check">
 <h2>Задачи для самопроверки</h2>
 <p>Задачи потруднее из резерва презентации. Каждая проверяет прием лекции в непривычной ситуации: ответьте сами, затем откройте разбор.</p>
+<div class="walk" data-slide="S9">
+<p class="task"><b>Задача 6.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">import re
+m = re.search("GC", "ATGCGC")
+print(m.span())
+print(m.group())</pre>
+<div class="anim" data-id="l08-task1" data-title="Разбор задачи 6">
+<p data-fx="in@1">Что напечатают две строки? Подумайте, какое из двух <code>GC</code> найдет <code>re.search()</code> и с какой позиции начинается счет.</p>
+<pre class="out" data-fx="in@2">(2, 4)
+GC</pre>
+<p data-fx="in@2">Типичные неверные ответы: <code>(2, 3)</code> (конец включительно), <code>(4, 6)</code> (последнее вхождение), <code>(3, 5)</code> (счет с единицы).</p>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_6.py"><textarea>
+import re
+m = re.search("GC", "ATGCGC")
+print(m.span())
+print(m.group())
+</textarea></div>
+</div>
 <div class="walk" data-slide="S50">
 <p class="task"><b>Задача 7.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
 <p>В строке замены <code>\1</code> и <code>\2</code> подставляют текст групп.</p>
@@ -562,7 +565,7 @@ p = r"(\w+)_(\w+)"
 s = re.sub(p, r"\2:\1", "GENE_HUMAN")
 print(s)</pre>
 <div class="anim" data-id="l08-task7" data-title="Разбор задачи 7">
-<p data-fx="in@1">Группы мы знаем по задаче 4: <code>GENE</code> и <code>HUMAN</code>.</p>
+<p data-fx="in@1">Группы мы знаем по задаче 3: <code>GENE</code> и <code>HUMAN</code>.</p>
 <p data-fx="in@2">Замена ставит их в обратном порядке через двоеточие.</p>
 <pre class="out" data-fx="in@3">HUMAN:GENE</pre>
 </div>

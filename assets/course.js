@@ -77,8 +77,12 @@ window.COURSE = {
           "id": "06",
           "title": "Словари и множества",
           "summary": "Ключ и значение, get, items, keys, values, операции над множествами.",
-          "minutes": 40,
-          "soon": true
+          "minutes": 85,
+          "file": "lecture-06.html",
+          "practice": {
+            "title": "Практика 6. Словари и множества",
+            "url": "https://spbau-bioinf.github.io/python-practice/practice_6/t6_00.html"
+          }
         }
       ]
     },
@@ -90,15 +94,15 @@ window.COURSE = {
           "id": "07",
           "title": "Функции и декомпозиция программы",
           "summary": "Параметры, return, локальные переменные, docstring, разбиение на функции.",
-          "minutes": 45,
-          "soon": true
+          "minutes": 90,
+          "file": "lecture-07.html"
         },
         {
           "id": "08",
           "title": "Регулярные выражения",
           "summary": "Шаблоны, классы символов, квантификаторы, группы, search, findall, sub.",
-          "minutes": 40,
-          "soon": true
+          "minutes": 75,
+          "file": "lecture-08.html"
         },
         {
           "id": "09",

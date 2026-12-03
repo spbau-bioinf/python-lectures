@@ -304,14 +304,16 @@ print(re.sub(r"a+", "-", s))
 <h3>Жадный квантификатор</h3>
 <p>Шаблон читается так: после <code>OS=</code> любые символы, затем пробел, две заглавные буквы и знак равенства, то есть начало следующего поля. Мы хотели получить название организма до следующего поля, а получили почти всю строку. Квантификаторы <code>*</code> и <code>+</code> жадные: они забирают столько символов, сколько могут. Точка совпадает с чем угодно, поэтому <code>.+</code> сразу доходит до конца строки. Но после группы шаблону нужен хвост <code> [A-Z]{2}=</code>, а в конце строки его нет. Тогда движок отступает на один символ назад и пробует снова, пока хвост не совпадет. Ближайший с конца подходящий хвост <code> SV=</code>, на нем поиск и закончился.</p>
 <div class="anim" data-slide="S33" data-title="Жадный квантификатор">
-<pre class="code">import re
+<pre class="code" data-lines="3:mark@1 3:plain@4 4:mark@4">import re
 f = "OS=Homo sapiens OX=9606 GN=INS PE=1 SV=1"
 m = re.search(r"OS=(.+) [A-Z]{2}=", f)
 print(m.group(1))</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Подсветка <code>.+</code> растягивается от <code>H</code> до конца строки.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Хвосту в конце строки не с чем совпасть: подсветка отступает по одному символу назад.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Подсветка останавливается перед <code> SV=</code>, хвост <code> SV=</code> подсвечен вторым цветом.</p>
-<p class="anim-cap" data-fx="in@4"><b>Шаг 4.</b> Появляется окно вывода (ответ на вопрос слайда 32; преподаватель, 30.11.2026).</p>
+<p style="margin: 0 0 4px; font-size: 14px; color: var(--muted);">строка <code>f</code>; захват <code>.+</code> в синей рамке, хвост <code> [A-Z]{2}=</code> в зеленой</p>
+<p style="font: 15px/2.2 var(--f-mono); white-space: pre; overflow-x: auto; margin: 0 0 8px;">OS=<span data-fx="mark@1">Homo sapiens OX=9606 GN=INS PE=1</span><span data-fx="mark@1 plain@2 ok@3"> SV=</span><span data-fx="mark@1 bad@2 plain@3">1</span></p>
+<p data-fx="in@1 out@2"><code>.+</code> берет все от <code>H</code> до конца строки.</p>
+<p data-fx="in@2 out@3">Хвосту в конце строки не с чем совпасть: <code>.+</code> отдает символы по одному с конца. Это возврат.</p>
+<p data-fx="in@3 out@4">Хвост совпал с <code> SV=</code>; в группу попало все до него.</p>
+<pre class="out" data-fx="in@4">Homo sapiens OX=9606 GN=INS PE=1</pre>
 </div>
 <p>Запустите пример и сравните вывод с разбором.</p>
 <div class="runner" data-file="l08_33.py"><textarea>
@@ -324,15 +326,30 @@ print(m.group(1))
 <h3>Ленивый квантификатор vs класс с отрицанием</h3>
 <p>Есть два способа остановить захват. Первый: поставить после квантификатора вопросительный знак. <code>+?</code> ленивый: он берет один символ и каждый раз проверяет, не совпадает ли уже хвост <code> [A-Z]{2}=</code>. Первым хвосту подходит <code> OX=</code>. Второй способ: сузить класс. <code>[^=]+</code> значит «любые символы, кроме знака равенства», поэтому он не может перескочить в следующее поле. Он захватывает <code>Homo sapiens OX</code>, упирается в <code>=</code> и отступает, чтобы совпал хвост <code> OX=</code>. Оба шаблона дают <code>Homo sapiens</code>.</p>
 <div class="anim" data-slide="S34" data-title="Ленивый квантификатор vs класс с отрицанием">
-<pre class="code">import re
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start;">
+<pre class="code" data-lines="3:mark@2 5:mark@2 3:plain@3 5:plain@3 4:mark@3 6:mark@3">import re
 f = "OS=Homo sapiens OX=9606 GN=INS PE=1 SV=1"
 p1 = r"OS=(.+?) [A-Z]{2}="
 p2 = r"OS=([^=]+) [A-Z]{2}="
 print(re.search(p1, f).group(1))
 print(re.search(p2, f).group(1))</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Жадный <code>.+</code> с тем же хвостом (прошлый слайд) подсвечен до <code> SV=</code>.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Ленивый <code>.+?</code> подсвечен до первого <code> OX=</code>.</p>
-<p class="anim-cap" data-fx="in@3"><b>Шаг 3.</b> Захват <code>[^=]+</code> подсвечен до <code>=</code> после <code>OX</code> и отступает до <code> OX=</code>.</p>
+<div>
+<p style="margin: 0 0 4px; font-size: 14px; color: var(--muted);">вывод</p>
+<pre class="out"><span data-fx="in@2">Homo sapiens
+</span><span data-fx="in@3">Homo sapiens</span> </pre>
+</div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>захват</th><th>строка <code>f</code></th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td><code>.+</code></td><td><span style="font: 15px/2.2 var(--f-mono); white-space: pre; overflow-x: auto; margin: 0;">OS=<span data-fx="mark@1">Homo sapiens OX=9606 GN=INS PE=1</span><span data-fx="ok@1"> SV=</span>1</span></td></tr>
+<tr data-fx="in@2"><td><code>.+?</code></td><td><span style="font: 15px/2.2 var(--f-mono); white-space: pre; overflow-x: auto; margin: 0;">OS=<span data-fx="mark@2">Homo sapiens</span><span data-fx="ok@2"> OX=</span>9606 GN=INS PE=1 SV=1</span></td></tr>
+<tr data-fx="in@3"><td><code>[^=]+</code></td><td><span style="font: 15px/2.2 var(--f-mono); white-space: pre; overflow-x: auto; margin: 0;">OS=<span data-fx="mark@3">Homo sapiens</span><span data-fx="ok@3"> OX</span><span data-fx="ok@3">=</span>9606 GN=INS PE=1 SV=1</span></td></tr>
+</tbody>
+</table></div>
+<p data-fx="in@1 out@2">Жадный <code>.+</code> с тем же хвостом, как на прошлом слайде: захват до <code> SV=</code>.</p>
+<p data-fx="in@2 out@3">Ленивый <code>.+?</code> берет по символу и останавливается у первого места, где совпал хвост: <code> OX=</code>.</p>
+<p data-fx="in@3"><code>[^=]+</code> доходит до <code>=</code> после <code>OX</code> и отступает на три символа, чтобы совпал хвост <code> OX=</code>.</p>
 </div>
 <p>Запустите пример и сравните вывод с разбором.</p>
 <div class="runner" data-file="l08_34.py"><textarea>
@@ -429,11 +446,20 @@ print(re.findall(r"A.*?T", s))
 <h3>Заголовок UniProt по полям</h3>
 <p>Это заголовок записи инсулина человека в UniProt. До первого пробела идут три поля через вертикальную черту. Первое поле говорит, из какого раздела база: <code>sp</code> значит Swiss-Prot, проверенные записи, <code>tr</code> значит TrEMBL, записи без ручной проверки. Второе поле номер доступа, третье имя записи: мнемоника белка, подчеркивание и мнемоника вида. После пробела идут название белка и поля «ключ=значение», которые мы уже разбирали. Под каждым полем написана часть шаблона, который его достает.</p>
 <div class="anim" data-slide="S41" data-title="Заголовок UniProt по полям">
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Поля <code>sp</code>, номер доступа, имя записи.</p>
-<p class="anim-cap" data-fx="in@2"><b>Шаг 2.</b> Поля после пробела.</p>
+<p style="font: 12.5px/2.2 var(--f-mono); white-space: pre; overflow-x: auto; margin: 0 0 8px;">&gt;<span data-fx="mark@1">sp</span>|<span data-fx="mark@1">P01308</span>|<span data-fx="mark@1">INS_HUMAN</span> <span data-fx="ok@2">Insulin</span> <span data-fx="ok@2">OS=Homo sapiens</span> OX=9606 <span data-fx="ok@2">GN=INS</span> PE=1 SV=1</p>
+<div class="table-wrap"><table>
+<thead><tr><th>поле</th><th>что это</th><th>часть шаблона</th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td><code>sp</code></td><td>база: <code>sp</code> (Swiss-Prot) или <code>tr</code> (TrEMBL)</td><td><code>(sp|tr)</code></td></tr>
+<tr data-fx="in@1"><td><code>P01308</code></td><td>номер доступа</td><td><code>([^|]+)</code></td></tr>
+<tr data-fx="in@1"><td><code>INS_HUMAN</code></td><td>имя записи: белок <code>_</code> вид</td><td><code>(\w+)</code></td></tr>
+<tr data-fx="in@1"><td><code>|</code></td><td>разделитель полей</td><td><code>\|</code></td></tr>
+<tr data-fx="in@2"><td><code>Insulin</code></td><td>название белка</td><td></td></tr>
+<tr data-fx="in@2"><td><code>OS=Homo sapiens</code></td><td>организм</td><td></td></tr>
+<tr data-fx="in@2"><td><code>GN=INS</code></td><td>имя гена</td><td></td></tr>
+</tbody>
+</table></div>
 </div>
-<p>На рисунке: строка <code>&gt;sp|P01308|INS_HUMAN Insulin OS=Homo sapiens OX=9606 GN=INS PE=1 SV=1</code> крупно, поля подсвечены разными цветами, под каждым полем подпись и часть шаблона.</p>
-<ul><li><code>sp</code> → база: <code>sp</code> (Swiss-Prot) или <code>tr</code> (TrEMBL): <code>(sp|tr)</code></li><li><code>P01308</code> → номер доступа: <code>([^|]+)</code></li><li><code>INS_HUMAN</code> → имя записи: белок <code>_</code> вид: <code>(\w+)</code></li><li><code>Insulin</code> → название белка</li><li><code>OS=Homo sapiens</code> → организм</li><li><code>GN=INS</code> → имя гена</li><li><code>|</code> → разделитель полей: <code>\|</code></li></ul>
 <h3>Номер доступа и имя записи из всех заголовков</h3>
 <p>Файлы мы пока не читаем, поэтому текст FASTA задан строкой в тройных кавычках. Метод <code>.splitlines()</code> делит его на строки, и мы проходим по ним циклом. Шаблон с якорем <code>^&gt;</code> совпадает только с заголовками. Для строк последовательности <code>re.search()</code> возвращает <code>None</code>, и проверка <code>is not None</code> их пропускает. Из заголовка берем вторую и третью группы: номер доступа и имя записи. Номер доступа берем классом <code>[^|]+</code>, то есть всем до следующей черты: у изоформ белка номер записан с дефисом, например <code>Q4R572-2</code>, а дефис в <code>\w</code> не входит.</p>
 <div class="runner" data-file="l08_43.py"><textarea>

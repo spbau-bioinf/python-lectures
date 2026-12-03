@@ -49,14 +49,28 @@
 <h3>Список vs словарь</h3>
 <p>Слева знакомый список: значения лежат по порядку, и доступ к ним дает номер позиции. Справа словарь с теми же значениями. Номеров у него нет, у каждого значения есть имя, его называют ключом. Чтобы взять длину белка, мы пишем не номер, а сам ключ: <code>gene["protein_length"]</code>. Downey говорит так: словарь похож на список, но индексом в нем может быть почти любое значение, а не только целое число.</p>
 <div class="anim" data-slide="S5" data-title="Список vs словарь">
-<pre class="code" data-fx="in@1">rec[2]                    # 1863</pre>
-<pre class="code" data-fx="in@2">gene["protein_length"]    # 1863</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Появляется список с индексами, подсвечивается ячейка 2 и первая строка журнала.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Появляется словарь, ключи слева, стрелки к значениям.</p>
-<p class="anim-cap" data-fx="in@3"><b>Шаг 3.</b> Подсвечивается ключ <code>"protein_length"</code>, стрелка к <code>1863</code> и вторая строка журнала.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-items: start;">
+<div class="table-wrap" data-fx="in@1"><table>
+<thead><tr><th colspan="2">список <code>rec</code></th></tr><tr><th>индекс</th><th>значение</th></tr></thead>
+<tbody>
+<tr><td>0</td><td><code>"BRCA1"</code></td></tr>
+<tr><td>1</td><td><code>17</code></td></tr>
+<tr><td data-fx="mark@1">2</td><td data-fx="mark@1"><code>1863</code></td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap" data-fx="in@2"><table>
+<thead><tr><th colspan="3">словарь <code>gene</code> (<code>dict</code>)</th></tr><tr><th>ключ</th><th></th><th>значение</th></tr></thead>
+<tbody>
+<tr><td><code>"id"</code></td><td>→</td><td><code>"BRCA1"</code></td></tr>
+<tr><td><code>"chromosome"</code></td><td>→</td><td><code>17</code></td></tr>
+<tr><td data-fx="mark@3"><code>"protein_length"</code></td><td data-fx="mark@3">→</td><td data-fx="mark@3"><code>1863</code></td></tr>
+</tbody>
+</table></div>
+</div>
+<pre class="code" data-fx="in@1" data-lines="1:mark@1 1:plain@2 2:in@3 2:mark@3">rec[2]                    # 1863
+gene["protein_length"]    # 1863</pre>
 </div>
 <p>В списке значение ищут по номеру позиции, в словаре по ключу.</p>
-<p>На рисунке: слева список: ячейки с индексами 0, 1, 2 и значениями <code>"BRCA1"</code>, <code>17</code>, <code>1863</code>; справа словарь: рамка <code>dict</code>, в ней три строки «ключ → значение»: <code>"id"</code> → <code>"BRCA1"</code>, <code>"chromosome"</code> → <code>17</code>, <code>"protein_length"</code> → <code>1863</code>.</p>
 <h3>Словарь</h3>
 <p class="def"><span class="term">Словарь</span> (dictionary, <code>dict</code>) задает отображение ключей на значения: каждому ключу соответствует одно значение. Пару «ключ: значение» называют <span class="term">элементом</span> словаря. Ключи в словаре не повторяются.</p>
 <p><code>{"A": 12, "T": 8}</code>: ключи <code>"A"</code> и <code>"T"</code>, значения 12 и 8.</p>
@@ -172,18 +186,26 @@ print(hash("ATG") == hash("ATG"))
 <h3>Хеш-таблица и коллизия</h3>
 <p>Вот как словарь раскладывает ключи. Таблица из восьми ячеек, для каждого ключа считается хеш и остаток от деления на 8. Ключ 17 попадает в ячейку 1, ключ 13 в ячейку 5. У ключа 25 тоже остаток 1, а ячейка уже занята: два ключа претендуют на одно место, это называют коллизией. Python ищет другую свободную ячейку и кладет пару туда; на схеме для простоты это следующая ячейка. При поиске <code>d[25]</code> он идет тем же путем: ячейка 1, ключ не тот; ячейка 2, нашли. Перебирать все пары не нужно.</p>
 <div class="anim" data-slide="S19" data-title="Хеш-таблица и коллизия">
-<pre class="code" data-fx="in@1">17 % 8 = 1   ячейка 1 свободна</pre>
-<pre class="code" data-fx="in@2">13 % 8 = 5   ячейка 5 свободна</pre>
-<pre class="code" data-fx="in@3">25 % 8 = 1   ячейка 1 занята: коллизия, ячейка 2</pre>
-<pre class="code" data-fx="in@4">d[25]: ячейка 1, ключ 17 не тот; ячейка 2, нашли</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Ключ 17 со стрелкой в ячейку 1, в ячейке появляется <code>17 → "G"</code>, первая строка журнала.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Ключ 13 в ячейку 5, вторая строка.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Ключ 25 со стрелкой в ячейку 1, ячейка мигает красным (занята), стрелка переходит в ячейку 2, в ней <code>25 → "A"</code>, третья строка.</p>
-<p class="anim-cap" data-fx="in@4 out@5"><b>Шаг 4.</b> Поиск <code>d[25]</code>: подсвечивается ячейка 1, затем ячейка 2 зеленым, четвертая строка.</p>
-<p class="anim-cap" data-fx="in@5"><b>Шаг 5.</b> Плашка вывода.</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="width: 11em;">ключ</th><th>ячейка</th><th>хеш</th><th>ключ в ячейке</th><th>значение</th></tr></thead>
+<tbody>
+<tr><td></td><td>0</td><td></td><td></td><td></td></tr>
+<tr><td><span data-fx="in@1 out@2">17 →</span><span data-fx="in@3 out@4">25 → занято</span><span data-fx="in@4 out@5">ищем 25: здесь 17</span></td><td data-fx="bad@3 mark@4 plain@5">1</td><td data-fx="bad@3 mark@4 plain@5"><span data-fx="in@1"><code>17</code></span></td><td data-fx="bad@3 mark@4 plain@5"><span data-fx="in@1"><code>17</code></span></td><td data-fx="bad@3 mark@4 plain@5"><span data-fx="in@1"><code>"G"</code></span></td></tr>
+<tr><td><span data-fx="in@3 out@4">25 →</span><span data-fx="in@4">ищем 25: нашли</span></td><td data-fx="ok@4">2</td><td data-fx="ok@4"><span data-fx="in@3"><code>25</code></span></td><td data-fx="ok@4"><span data-fx="in@3"><code>25</code></span></td><td data-fx="ok@4"><span data-fx="in@3"><code>"A"</code></span></td></tr>
+<tr><td></td><td>3</td><td></td><td></td><td></td></tr>
+<tr><td></td><td>4</td><td></td><td></td><td></td></tr>
+<tr><td><span data-fx="in@2 out@3">13 →</span></td><td>5</td><td><span data-fx="in@2"><code>13</code></span></td><td><span data-fx="in@2"><code>13</code></span></td><td><span data-fx="in@2"><code>"T"</code></span></td></tr>
+<tr><td></td><td>6</td><td></td><td></td><td></td></tr>
+<tr><td></td><td>7</td><td></td><td></td><td></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-fx="in@1" data-lines="2:in@2 3:in@3 4:in@4">17 % 8 = 1   ячейка 1 свободна
+13 % 8 = 5   ячейка 5 свободна
+25 % 8 = 1   ячейка 1 занята: коллизия, ячейка 2
+d[25]: ячейка 1, ключ 17 не тот; ячейка 2, нашли</pre>
+<pre class="out" data-fx="in@5">d[25] → "A"</pre>
 </div>
 <p>Словарь <code>{17: "G", 13: "T", 25: "A"}</code>: позиция замены → новая буква. Упрощенная таблица из 8 ячеек, номер ячейки <code>hash(k) % 8</code>.</p>
-<p>На рисунке: столбец из 8 ячеек с номерами 0–7; слева три ключа со стрелками; в ячейке хранятся хеш, ключ и значение.</p>
 <h3>Хешируемый объект</h3>
 <p class="def">Объект <span class="term">хешируемый</span> (hashable), если его хеш не меняется, пока объект существует, и его можно сравнивать с другими.</p>
 <p>Равные хешируемые объекты имеют равные хеши.</p><p>Ключи словаря обязаны быть хешируемыми.</p>
@@ -199,17 +221,25 @@ d[key] = 2           # TypeError</pre>
 <h3>Почему изменяемый ключ сломал бы словарь</h3>
 <p>Это мысленный опыт: на самом деле Python такого не допустит. Допустим, ключом стал список <code>[1, 2]</code>, и пара легла в ячейку по его хешу. Потом список изменили: добавили 3. Пара осталась в старой ячейке, ведь словарь не знает, что ключ поменялся. Ищем по новому списку: хеш другой, ячейка другая, там пусто. Ищем по старому значению: ячейка та, но лежащий в ней ключ уже не равен <code>[1, 2]</code>. Пара потерялась навсегда.</p>
 <div class="anim" data-slide="S22" data-title="Почему изменяемый ключ сломал бы словарь">
-<pre class="code" data-fx="in@1">d[key] = "x"       ключ [1, 2] лег в ячейку по хешу [1, 2]</pre>
-<pre class="code" data-fx="in@2">key.append(3)      ключ стал [1, 2, 3], пара осталась на месте</pre>
-<pre class="code" data-fx="in@3">d[key]             хеш [1, 2, 3]: другая ячейка, пусто</pre>
-<pre class="code" data-fx="in@4">d[[1, 2]]          ячейка та, но в ней лежит [1, 2, 3]: не равно</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Ключ <code>[1, 2]</code> со стрелкой в ячейку, первая строка журнала.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> В ячейке ключ превращается в <code>[1, 2, 3]</code>, вторая строка.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Стрелка от <code>[1, 2, 3]</code> в другую, пустую ячейку, крест, третья строка.</p>
-<p class="anim-cap" data-fx="in@4"><b>Шаг 4.</b> Стрелка от нового списка <code>[1, 2]</code> в прежнюю ячейку, сравнение с <code>[1, 2, 3]</code> дает «не равно», крест, четвертая строка.</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="width: 11em;">ключ</th><th>ячейка</th><th>ключ в ячейке</th><th>значение</th><th>поиск</th></tr></thead>
+<tbody>
+<tr><td></td><td>0</td><td></td><td></td><td></td></tr>
+<tr><td></td><td>1</td><td></td><td></td><td></td></tr>
+<tr><td></td><td>2</td><td></td><td></td><td></td></tr>
+<tr><td><span data-fx="in@1 out@2">[1, 2] →</span><span data-fx="in@4">новый [1, 2] →</span></td><td data-fx="mark@1 plain@2 bad@4">3</td><td data-fx="mark@1 plain@2 bad@4"><span data-fx="in@1 out@2"><code>[1, 2]</code></span><span data-fx="in@2"><code>[1, 2, 3]</code></span></td><td data-fx="mark@1 plain@2 bad@4"><span data-fx="in@1"><code>"x"</code></span></td><td><span data-fx="in@4">✗ [1, 2] ≠ [1, 2, 3]</span></td></tr>
+<tr><td></td><td>4</td><td></td><td></td><td></td></tr>
+<tr><td></td><td>5</td><td></td><td></td><td></td></tr>
+<tr><td><span data-fx="in@3">[1, 2, 3] →</span></td><td data-fx="bad@3 plain@4">6</td><td data-fx="bad@3 plain@4"></td><td data-fx="bad@3 plain@4"></td><td><span data-fx="in@3">✗ пусто</span></td></tr>
+<tr><td></td><td>7</td><td></td><td></td><td></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-fx="in@1" data-lines="2:in@2 3:in@3 4:in@4">d[key] = "x"       ключ [1, 2] лег в ячейку по хешу [1, 2]
+key.append(3)      ключ стал [1, 2, 3], пара осталась на месте
+d[key]             хеш [1, 2, 3]: другая ячейка, пусто
+d[[1, 2]]          ячейка та, но в ней лежит [1, 2, 3]: не равно</pre>
 </div>
 <p>Представим, что Python разрешил бы ключ-список.</p>
-<p>На рисунке: таблица из 8 ячеек; ключ <code>[1, 2]</code> лежит в ячейке, которую дал его хеш; после <code>key.append(3)</code> хеш другой и указывает на другую ячейку, там пусто.</p>
 <h3>Кортеж как ключ</h3>
 <p>Здесь словарь замен: для пары «последовательность, позиция» хранится новая буква. Ключ из двух значений записывают кортежем. Вспомните из лекции 5: кортеж создает запятая, поэтому <code>subs["seq1", 4]</code> без скобок тоже обращается по кортежу. Кортеж неизменяем и хешируем, поиск работает. Но кортеж, внутри которого список, хешируемым не становится: его хеш зависел бы от списка, а список можно изменить.</p>
 <div class="runner" data-file="l06_23.py" data-error><textarea>
@@ -304,8 +334,8 @@ print(keys)
 del d["T"]
 d["T"] = 1
 print(list(keys))</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Подсвечиваются строки 2–5 и строка вывода <code>dict_keys(['T', 'A', 'G'])</code>.</p>
-<p class="anim-cap" data-fx="in@2"><b>Шаг 2.</b> Подсветка переходит на строки 6–8 и строку вывода <code>['A', 'G', 'T']</code>.</p>
+<pre class="out" data-fx="in@1 mark@1 plain@2">dict_keys(['T', 'A', 'G'])</pre>
+<pre class="out" data-fx="in@2 mark@2">['A', 'G', 'T']</pre>
 </div>
 <p>Запустите пример и сравните вывод с разбором.</p>
 <div class="runner" data-file="l06_31.py"><textarea>
@@ -497,21 +527,22 @@ print(type(c))   # &lt;class 'set'&gt;</pre>
 <h3>Операции над множествами</h3>
 <p>Множества поддерживают четыре операции из математики, и записываются они знаками. Вертикальная черта: объединение, все элементы обоих множеств. Амперсанд: пересечение, только общие элементы. Минус: разность, элементы первого множества, которых нет во втором. Крышка: симметрическая разность, элементы, которые есть ровно в одном из двух. Каждая операция дает новое множество, исходные не меняются.</p>
 <div class="anim" data-slide="S47" data-title="Операции над множествами">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px;">
+<div data-fx="in@1" style="text-align: center;"><svg viewBox="0 0 150 90" width="128" height="77" role="img" aria-label="круги A и B"><defs><clipPath id="l06-venn-or"><circle cx="95" cy="45" r="36"/></clipPath></defs><g style="fill: var(--accent); opacity: .35"><circle cx="55" cy="45" r="36"/><circle cx="95" cy="45" r="36"/></g><g style="fill: none; stroke: var(--ink); stroke-width: 1.5"><circle cx="55" cy="45" r="36"/><circle cx="95" cy="45" r="36"/></g><text x="35" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">A</text><text x="105" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">B</text></svg><p style="margin: 4px 0 0;"><code>A | B</code> объединение</p></div>
+<div data-fx="in@2" style="text-align: center;"><svg viewBox="0 0 150 90" width="128" height="77" role="img" aria-label="круги A и B"><defs><clipPath id="l06-venn-and"><circle cx="95" cy="45" r="36"/></clipPath></defs><g style="fill: var(--accent); opacity: .35" clip-path="url(#l06-venn-and)"><circle cx="55" cy="45" r="36"/></g><g style="fill: none; stroke: var(--ink); stroke-width: 1.5"><circle cx="55" cy="45" r="36"/><circle cx="95" cy="45" r="36"/></g><text x="35" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">A</text><text x="105" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">B</text></svg><p style="margin: 4px 0 0;"><code>A &amp; B</code> пересечение</p></div>
+<div data-fx="in@3" style="text-align: center;"><svg viewBox="0 0 150 90" width="128" height="77" role="img" aria-label="круги A и B"><defs><clipPath id="l06-venn-sub"><circle cx="95" cy="45" r="36"/></clipPath></defs><g style="fill: var(--accent); opacity: .35"><circle cx="55" cy="45" r="36"/></g><g style="fill: var(--surface)"><circle cx="95" cy="45" r="36"/></g><g style="fill: none; stroke: var(--ink); stroke-width: 1.5"><circle cx="55" cy="45" r="36"/><circle cx="95" cy="45" r="36"/></g><text x="35" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">A</text><text x="105" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">B</text></svg><p style="margin: 4px 0 0;"><code>A - B</code> разность</p></div>
+<div data-fx="in@4" style="text-align: center;"><svg viewBox="0 0 150 90" width="128" height="77" role="img" aria-label="круги A и B"><defs><clipPath id="l06-venn-xor"><circle cx="95" cy="45" r="36"/></clipPath></defs><g style="fill: var(--accent); opacity: .35"><circle cx="55" cy="45" r="36"/><circle cx="95" cy="45" r="36"/></g><g style="fill: var(--surface)" clip-path="url(#l06-venn-xor)"><circle cx="55" cy="45" r="36"/></g><g style="fill: none; stroke: var(--ink); stroke-width: 1.5"><circle cx="55" cy="45" r="36"/><circle cx="95" cy="45" r="36"/></g><text x="35" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">A</text><text x="105" y="50" style="fill: var(--ink); font: 600 16px var(--f-mono)">B</text></svg><p style="margin: 4px 0 0;"><code>A ^ B</code> симметрическая разность</p></div>
+</div>
 <div class="table-wrap"><table>
 <thead><tr><th>Запись</th><th>Название</th><th>Что входит</th></tr></thead>
 <tbody>
-<tr data-fx="in@1"><td>`A</td><td>B`</td><td>объединение</td><td>есть хотя бы в одном</td></tr>
+<tr data-fx="in@1"><td><code>A | B</code></td><td>объединение</td><td>есть хотя бы в одном</td></tr>
 <tr data-fx="in@2"><td><code>A &amp; B</code></td><td>пересечение</td><td>есть в обоих</td></tr>
 <tr data-fx="in@3"><td><code>A - B</code></td><td>разность</td><td>есть в <code>A</code>, нет в <code>B</code></td></tr>
 <tr data-fx="in@4"><td><code>A ^ B</code></td><td>симметрическая разность</td><td>ровно в одном</td></tr>
 </tbody>
 </table></div>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Появляется очередная пара кругов с закрашенной областью и строка таблицы.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Появляется очередная пара кругов с закрашенной областью и строка таблицы.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Появляется очередная пара кругов с закрашенной областью и строка таблицы.</p>
-<p class="anim-cap" data-fx="in@4"><b>Шаг 4.</b> Появляется очередная пара кругов с закрашенной областью и строка таблицы.</p>
 </div>
-<p>На рисунке: четыре пары пересекающихся кругов <code>A</code> и <code>B</code> в ряд; закрашена нужная область, под каждой парой оператор и название.</p>
 
 <h3><code>|</code>, <code>&amp;</code>, <code>-</code>, <code>^</code> на задаче Rosalind</h3>
 <p>Это пример из задачи Rosalind о множествах. Объединение дало семь чисел: каждое из обоих множеств, без повторов 2 и 5. Пересечение: только 2 и 5. Разность <code>a - b</code>: то, что есть только в <code>a</code>, а <code>b - a</code>: то, что есть только в <code>b</code>. Симметрическая разность складывает обе разности. Первые четыре строки вывода совпадают с ответом Rosalind.</p>
@@ -742,17 +773,17 @@ print(c.most_common(1)[0][0])
 <p>Кодон состоит из трех букв, каждая из четырех вариантов, значит кодонов 4 в кубе, 64. Аминокислот 20, и у большинства из них по нескольку кодонов. Таблица читается так: строка дает первую букву, столбец вторую, а внутри клетки четыре аминокислоты для третьей буквы U, C, A, G. Например, <code>AUG</code>: строка A, столбец U, последняя буква в клетке, <code>M</code>, метионин. Три кодона означают стоп. Одной аминокислоте могут соответствовать до шести кодонов, как у лейцина <code>L</code>.</p>
 <div class="anim" data-slide="S70" data-title="Генетический код">
 <div class="table-wrap"><table>
-<thead><tr><th></th><th>U</th><th>C</th><th>A</th><th>G</th></tr></thead>
+<thead><tr><th></th><th data-fx="mark@1 plain@2">U</th><th>C</th><th>A</th><th>G</th></tr></thead>
 <tbody>
-<tr><td>U</td><td>F F L L</td><td>S S S S</td><td>Y Y * *</td><td>C C * W</td></tr>
-<tr><td>C</td><td>L L L L</td><td>P P P P</td><td>H H Q Q</td><td>R R R R</td></tr>
-<tr><td>A</td><td>I I I M</td><td>T T T T</td><td>N N K K</td><td>S S R R</td></tr>
-<tr><td>G</td><td>V V V V</td><td>A A A A</td><td>D D E E</td><td>G G G G</td></tr>
+<tr><th>U</th><td><code>F F <span data-fx="mark@3">L</span> <span data-fx="mark@3">L</span></code></td><td><code>S S S S</code></td><td><code>Y Y <span data-fx="bad@2 plain@3">*</span> <span data-fx="bad@2 plain@3">*</span></code></td><td><code>C C <span data-fx="bad@2 plain@3">*</span> W</code></td></tr>
+<tr><th>C</th><td><code><span data-fx="mark@3">L</span> <span data-fx="mark@3">L</span> <span data-fx="mark@3">L</span> <span data-fx="mark@3">L</span></code></td><td><code>P P P P</code></td><td><code>H H Q Q</code></td><td><code>R R R R</code></td></tr>
+<tr><th data-fx="mark@1 plain@2">A</th><td><code>I I I <span data-fx="mark@1 plain@2">M</span></code></td><td><code>T T T T</code></td><td><code>N N K K</code></td><td><code>S S R R</code></td></tr>
+<tr><th>G</th><td><code>V V V V</code></td><td><code>A A A A</code></td><td><code>D D E E</code></td><td><code>G G G G</code></td></tr>
 </tbody>
 </table></div>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Подсвечивается <code>AUG</code> (строка A, столбец U, четвертая буква <code>M</code>).</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Подсвечиваются три стоп-кодона <code>*</code>.</p>
-<p class="anim-cap" data-fx="in@3"><b>Шаг 3.</b> Подсвечиваются шесть букв <code>L</code> в двух клетках (UU и CU).</p>
+<p data-fx="in@1 out@2"><code>AUG</code>: строка A, столбец U, четвертая буква в клетке. Это <code>M</code>, метионин, с него начинается белок.</p>
+<p data-fx="in@2 out@3">Три стоп-кодона: <code>UAA</code>, <code>UAG</code>, <code>UGA</code>.</p>
+<p data-fx="in@3">Лейцин <code>L</code> кодируют шесть кодонов: <code>UUA</code>, <code>UUG</code> и все четыре <code>CU?</code>.</p>
 </div>
 <p>Строка: первая буква кодона, столбец: вторая, в клетке аминокислоты для третьей буквы U, C, A, G. <code>*</code> означает стоп.</p>
 

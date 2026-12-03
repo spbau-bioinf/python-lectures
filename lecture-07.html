@@ -94,11 +94,22 @@ print_gc("GATTACA")
     print(round(pct, 1))
 
 print_gc("GATTACA")</pre>
-<p>На рисунке: код с выносками. Строка 1 в рамке с подписью «заголовок»; от нее выноски: <code>def</code> → «ключевое слово определения», <code>print_gc</code> → «имя функции», <code>(seq)</code> → «в скобках имя, под которым функция получит данные», <code>:</code> → «двоеточие в конце заголовка». Строки 2–7 в рамке с подписью «тело»; стрелка к левому краю строк → «отступ 4 пробела». Строка 9 в рамке с подписью «вызов»: «имя функции и данные в скобках».</p>
+<div class="table-wrap"><table>
+<thead><tr><th>часть</th><th>где</th><th>что это</th></tr></thead>
+<tbody>
+<tr><td rowspan="4">заголовок</td><td><code>def</code></td><td>ключевое слово определения</td></tr>
+<tr><td><code>print_gc</code></td><td>имя функции</td></tr>
+<tr><td><code>(seq)</code></td><td>в скобках имя, под которым функция получит данные</td></tr>
+<tr><td><code>:</code></td><td>двоеточие в конце заголовка</td></tr>
+<tr><td>тело</td><td>строки 2–7</td><td>отступ 4 пробела</td></tr>
+<tr><td>вызов</td><td>строка 9</td><td>имя функции и данные в скобках</td></tr>
+</tbody>
+</table></div>
 <h3>Порядок выполнения</h3>
 <p>Python читает программу сверху вниз, по одной строке. Первая строка печатает «начало». Дальше <code>def</code>: На строке 10 стоит вызов: выполнение прыгает в тело функции, проходит его до конца, печатает 50.0 и возвращается в строку вызова, а оттуда идет дальше, к строке 11. Severance сравнивает вызов с объездом: дорога уходит в сторону и возвращается туда, где вы с нее свернули.</p>
 <div class="anim" data-slide="S9" data-title="Порядок выполнения">
-<pre class="code" data-lines="1:mark@1 1:plain@2 2:mark@2 2:plain@3 10:mark@3 10:plain@4 3-8:mark@4 3-8:plain@5 8:mark@5 8:plain@6 11:mark@6">print("начало")
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-items: start;">
+<pre class="code" data-lines="1:mark@1 1:plain@2 2:mark@2 2:plain@3 10:mark@3 10:plain@4 3-8:mark@4 3-8:plain@5 8:mark@5 10:mark@5 8:plain@6 10:plain@6 11:mark@6">print("начало")
 def print_gc(seq):
     gc = 0
     for base in seq.upper():
@@ -109,18 +120,22 @@ def print_gc(seq):
 
 print_gc("GGCATT")
 print("конец")</pre>
-<pre class="code" data-fx="in@1">строка 1     печать: начало</pre>
-<pre class="code" data-fx="in@2">строки 2–8   def: функция создана</pre>
-<pre class="code" data-fx="in@3">строка 10    вызов: переход в тело</pre>
-<pre class="code" data-fx="in@4">строки 3–8   тело: печать 50.0</pre>
-<pre class="code" data-fx="in@5">строка 10    возврат: вызов закончен</pre>
-<pre class="code" data-fx="in@6">строка 11    печать: конец</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Стрелка у строки 1, в окне вывода <code>начало</code>, первая строка журнала.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Стрелка у строки 2, строки 2–8 серые с подписью «функция создана, тело не выполняется», вторая строка журнала.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Стрелка у строки 10, дуга от строки 10 к строке 3 с подписью «вызов», третья строка журнала.</p>
-<p class="anim-cap" data-fx="in@4 out@5"><b>Шаг 4.</b> Стрелка проходит строки 3–8, в окне вывода <code>50.0</code>, четвертая строка журнала.</p>
-<p class="anim-cap" data-fx="in@5 out@6"><b>Шаг 5.</b> Дуга от строки 8 к строке 10 с подписью «возврат», пятая строка журнала.</p>
-<p class="anim-cap" data-fx="in@6"><b>Шаг 6.</b> Стрелка у строки 11, в окне вывода <code>конец</code>, шестая строка журнала.</p>
+<div>
+<p style="margin: 0 0 6px; font-size: 14px; color: var(--muted);">вывод</p>
+<pre class="out"><span data-fx="in@1">начало
+</span><span data-fx="in@4">50.0
+</span><span data-fx="in@6">конец</span> </pre>
+<p data-fx="in@2 out@3">Строки 2–8: функция создана, тело не выполняется.</p>
+<p data-fx="in@3 out@4">↷ вызов: из строки 10 в строку 3.</p>
+<p data-fx="in@5 out@6">↶ возврат: из строки 8 в строку 10.</p>
+</div>
+</div>
+<pre class="code" data-fx="in@1" data-lines="1:in@1 2:in@2 3:in@3 4:in@4 5:in@5 6:in@6">строка 1     печать: начало
+строки 2–8   def: функция создана
+строка 10    вызов: переход в тело
+строки 3–8   тело: печать 50.0
+строка 10    возврат: вызов закончен
+строка 11    печать: конец</pre>
 </div>
 <p>Вызов похож на объезд: выполнение уходит в тело функции и возвращается туда, где остановилось.</p>
 <h3>Вызов до определения</h3>
@@ -204,17 +219,27 @@ print("конец")
 <h3>Как аргумент попадает в параметр</h3>
 <p>Новая функция <code>count_base()</code> считает одну букву в последовательности, и у нее два параметра. В вызове два аргумента. Python раздает их по порядку: первый аргумент достается первому параметру, второй второму. Происходит то же, что при присваивании: <code>seq = "GGCATT"</code>, затем <code>base = "G"</code>. Только после этого выполняется тело, и <code>seq.count(base)</code> превращается в <code>"GGCATT".count("G")</code>. Аргументы, которые находят свой параметр по месту в вызове, называют позиционными.</p>
 <div class="anim" data-slide="S17" data-title="Как аргумент попадает в параметр">
-<pre class="code" data-lines="4:mark@1 4:plain@2 2:mark@3">def count_base(seq, base):
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-items: start;">
+<pre class="code" data-lines="1:mark@1 4:mark@1 1:plain@3 4:plain@3 2:mark@3">def count_base(seq, base):
     print(seq.count(base))
 
 count_base("GGCATT", "G")</pre>
-<pre class="code">строка 4   вызов: два аргумента
+<div>
+<div class="table-wrap"><table>
+<thead><tr><th>аргумент (строка 4)</th><th></th><th>параметр (строка 1)</th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td><code>"GGCATT"</code></td><td>→</td><td><code>seq = "GGCATT"</code></td></tr>
+<tr data-fx="in@2"><td><code>"G"</code></td><td>→</td><td><code>base = "G"</code></td></tr>
+</tbody>
+</table></div>
+<p data-fx="in@3">Строка 2: <code>seq.count(base)</code> ← <code>"GGCATT".count("G")</code></p>
+<pre class="out" data-fx="in@3">2</pre>
+</div>
+</div>
+<pre class="code" data-fx="in@1" data-lines="1:in@1 2:in@1 3:in@2 4:in@3">строка 4   вызов: два аргумента
 строка 1   seq = "GGCATT"   (первый аргумент)
 строка 1   base = "G"       (второй аргумент)
 строка 2   печать: 2</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Стрелка от <code>"GGCATT"</code> в строке 4 к <code>seq</code> в строке 1, у стрелки подпись <code>seq = "GGCATT"</code>, первые две строки журнала.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Стрелка от <code>"G"</code> к <code>base</code>, подпись <code>base = "G"</code>, третья строка журнала.</p>
-<p class="anim-cap" data-fx="in@3"><b>Шаг 3.</b> Справа от <code>seq.count(base)</code> в строке 2 подпись <code>← "GGCATT".count("G")</code>, в окне вывода <code>2</code>, четвертая строка журнала.</p>
 </div>
 <p><span class="term">Позиционные аргументы</span> сопоставляются с параметрами по порядку: первый с первым, второй со вторым.</p>
 <h3>Порядок позиционных аргументов</h3>
@@ -521,7 +546,8 @@ print(gc_count)
 <h3>Кадры вызовов</h3>
 <p>Нарисуем, где живут переменные. Внизу кадр основной программы, Python называет его <code>__main__</code>: здесь <code>s</code>. При вызове над ним появляется новый кадр <code>gc_content</code>. В нем параметр <code>seq</code>, который ссылается на ту же строку, что и <code>s</code>, и локальные <code>gc_count</code> и <code>base</code>. Когда выполняется <code>return</code>, значение уходит вниз, в строку вызова, а кадр убирают целиком. Поэтому после вызова <code>gc_count</code> и нет. При следующем вызове появится новый, чистый кадр.</p>
 <div class="anim" data-slide="S43" data-title="Кадры вызовов">
-<pre class="code">def gc_content(seq):
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start;">
+<pre class="code" data-lines="8:mark@1 8:plain@2 9:mark@2 9:plain@3 2-5:mark@3 2-5:plain@4 6:mark@4 6:plain@6 9:mark@6">def gc_content(seq):
     gc_count = 0
     for base in seq.upper():
         if base in "GC":
@@ -530,17 +556,30 @@ print(gc_count)
 
 s = "GGCATT"
 r = gc_content(s)</pre>
-<pre class="code" data-fx="in@1">строка 8     __main__: s = "GGCATT"</pre>
-<pre class="code" data-fx="in@2">строка 9     кадр: seq = "GGCATT"</pre>
-<pre class="code" data-fx="in@3">строки 2–5   gc_count = 3, base = "T"</pre>
-<pre class="code" data-fx="in@4">строка 6     return 0.5: кадр удален</pre>
-<pre class="code" data-fx="in@5">строка 9     __main__: r = 0.5</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Кадр <code>__main__</code> внизу, в нем <code>s</code> со стрелкой к строке <code>"GGCATT"</code>, первая строка журнала.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Над ним кадр <code>gc_content</code>, в нем <code>seq</code> со стрелкой к той же строке <code>"GGCATT"</code>, вторая строка журнала.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> В кадре <code>gc_content</code> появляются <code>gc_count = 3</code> и <code>base = "T"</code>, третья строка журнала.</p>
-<p class="anim-cap" data-fx="in@4 out@5"><b>Шаг 4.</b> Под кадром <code>gc_content</code> подпись «return 0.5 ↓»: значение уходит из кадра вниз.</p>
-<p class="anim-cap" data-fx="in@5 out@6"><b>Шаг 5.</b> Кадр <code>gc_content</code> исчезает, четвертая строка журнала.</p>
-<p class="anim-cap" data-fx="in@6"><b>Шаг 6.</b> В <code>__main__</code> появляется <code>r = 0.5</code>, пятая строка журнала.</p>
+<div>
+<div class="table-wrap" data-fx="in@2 out@5"><table>
+<thead><tr><th colspan="3">кадр <code>gc_content</code></th></tr></thead>
+<tbody>
+<tr><td><code>seq</code></td><td>→</td><td><code>"GGCATT"</code> (та же строка, что у <code>s</code>)</td></tr>
+<tr data-fx="in@3"><td><code>gc_count</code></td><td>→</td><td><code>3</code></td></tr>
+<tr data-fx="in@3"><td><code>base</code></td><td>→</td><td><code>"T"</code></td></tr>
+</tbody>
+</table></div>
+<p data-fx="in@4 out@5" style="text-align: center;"><code>return 0.5</code> ↓</p>
+<div class="table-wrap" data-fx="in@1"><table>
+<thead><tr><th colspan="3">кадр <code>__main__</code></th></tr></thead>
+<tbody>
+<tr><td><code>s</code></td><td>→</td><td><code>"GGCATT"</code></td></tr>
+<tr data-fx="in@6"><td><code>r</code></td><td>→</td><td><code>0.5</code></td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<pre class="code" data-fx="in@1" data-lines="1:in@1 2:in@2 3:in@3 4:in@5 5:in@6">строка 8     __main__: s = "GGCATT"
+строка 9     кадр: seq = "GGCATT"
+строки 2–5   gc_count = 3, base = "T"
+строка 6     return 0.5: кадр удален
+строка 9     __main__: r = 0.5</pre>
 </div>
 <p><span class="term">Кадр</span> хранит параметры и локальные переменные одного вызова. Кадр основной программы Python называет <code>__main__</code>.</p>
 <h3>Одно имя внутри и снаружи функции</h3>
@@ -578,7 +617,8 @@ print(gc, n)
 <h3>Правило LEGB</h3>
 <p>Как Python решает, какую переменную взять? Он ищет имя по слоям, изнутри наружу. Сначала в локальной области, в самой функции <code>show</code>: там есть <code>n</code>. Потом в объемлющей функции, внутри которой <code>show</code> определена: там <code>seq</code>. Потом в глобальной области программы: там <code>motif</code>. И последней в области встроенных имен: там <code>print</code> и <code>len</code>. Первое найденное имя и используется. Буквы L, E, G, B и дают название правила.</p>
 <div class="anim" data-slide="S45" data-title="Правило LEGB">
-<pre class="code" data-lines="6:mark@1 6:plain@2 5:mark@2 5:plain@3">motif = "GC"
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-items: start;">
+<pre class="code" data-lines="6:mark@1 6:plain@2 5:mark@2 5:plain@3 5-6:mark@3 5-6:plain@4 6:mark@4">motif = "GC"
 
 def report(seq):
     def show():
@@ -587,13 +627,16 @@ def report(seq):
     show()
 
 report("GGCGC")</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Прямоугольник L, имя <code>n</code> в строке 6 подсвечено.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Прямоугольник E, имя <code>seq</code> в строке 5 подсвечено.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Прямоугольник G, имя <code>motif</code> в строках 5 и 6 подсвечено.</p>
-<p class="anim-cap" data-fx="in@4"><b>Шаг 4.</b> Прямоугольник B, имя <code>print</code> подсвечено, стрелка «порядок поиска».</p>
+<div>
+<div data-fx="mark@4" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface);"><p style="margin: 0 0 8px;"><b>B</b>: встроенные имена (<code>print</code>, <code>len</code>)</p><div data-fx="mark@3 plain@4" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface);"><p style="margin: 0 0 8px;"><b>G</b>: глобальная область (<code>motif</code>, <code>report</code>)</p><div data-fx="mark@2 plain@3" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface);"><p style="margin: 0 0 8px;"><b>E</b>: объемлющая функция <code>report</code> (<code>seq</code>, <code>show</code>)</p><div data-fx="mark@1 plain@2" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface);"><p style="margin: 0 0 8px;"><b>L</b>: локальная область <code>show</code> (<code>n</code>)</p></div></div></div></div>
+<p data-fx="in@1 out@2">Имя <code>n</code> в строке 6 найдено в L.</p>
+<p data-fx="in@2 out@3">Имя <code>seq</code> в строке 5 найдено в E.</p>
+<p data-fx="in@3 out@4">Имя <code>motif</code> в строках 5 и 6 найдено в G.</p>
+<p data-fx="in@4">Имя <code>print</code> найдено в B. Порядок поиска: L → E → G → B, изнутри наружу.</p>
+</div>
+</div>
 </div>
 <p><span class="term">Областью видимости</span> называют часть программы, где имя доступно. Python ищет имя изнутри наружу: L (локальная), E (объемлющая функция, внутри которой определена <code>show</code>), G (глобальная), B (встроенные имена).</p>
-<p>На рисунке: справа четыре вложенных прямоугольника. Внешний «B: встроенные имена» (<code>print</code>, <code>len</code>); в нем «G: глобальная область» (<code>motif</code>, <code>report</code>); в нем «E: объемлющая функция <code>report</code>» (<code>seq</code>, <code>show</code>); внутри «L: локальная область <code>show</code>» (<code>n</code>). Стрелка от внутреннего прямоугольника к внешнему с подписью «порядок поиска».</p>
 <h3><code>UnboundLocalError</code></h3>
 <p>Хотим прибавить единицу к глобальному счетчику. Кажется, <code>total</code> справа возьмется снаружи. Но Python решает, локальное имя или нет, по всему телу функции заранее. В теле есть присваивание <code>total</code>, значит, <code>total</code> локальная везде в этой функции. Справа ее читают, а значения у нее еще нет. Отсюда сообщение: обращение к локальной переменной, у которой нет значения.</p>
 <aside class="note warn"><pre class="code">total = 0
@@ -752,26 +795,20 @@ print("конец")
 <h3>Дерево задачи</h3>
 <p>Вот как выглядит наша задача после детализации. Наверху вся задача целиком: проанализировать последовательность. Ниже шесть подзадач, и каждая настолько проста, что ее сделает одна функция. Имена функций повторяют формулировки подзадач. Одна функция может использовать другую: GC-состав удобно считать через подсчет нуклеотидов. Дальше напишем листья по одному, а потом соберем верхнюю функцию.</p>
 <div class="anim" data-slide="S56" data-title="Дерево задачи">
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Корень.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Шесть подзадач словами.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Под каждой подзадачей имя функции.</p>
-<p class="anim-cap" data-fx="in@4"><b>Шаг 4.</b> Пунктирная стрелка от <code>gc_content()</code> к <code>count_bases()</code>.</p>
+<div data-fx="in@1" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); max-width: 360px; margin: 0 auto 12px; text-align: center;">
+<p style="margin: 0;">Проанализировать последовательность</p>
+<p data-fx="in@3" style="margin: 4px 0 0;"><code>analyze_sequence(raw, motif)</code></p>
 </div>
-<p>На рисунке: дерево из двух уровней. Корень «Проанализировать последовательность» с подписью <code>analyze_sequence(raw, motif)</code>. Под ним шесть узлов: «Очистить» <code>clean_sequence()</code>, «Проверить буквы» <code>is_valid_dna()</code>, «Посчитать нуклеотиды» <code>count_bases()</code>, «Найти GC-состав» <code>gc_content()</code>, «Построить обратную цепь» <code>reverse_complement()</code>, «Найти мотив» <code>find_motif()</code>. От <code>gc_content()</code> пунктирная стрелка к <code>count_bases()</code> с подписью «использует».</p>
-<p>К  (Проанализировать последовательность: analyze_sequence)</p>
-<p>Л1 (Очистить: clean_sequence)</p>
-<p>Л2 (Проверить буквы: is_valid_dna)</p>
-<p>Л3 (Посчитать нуклеотиды: count_bases)</p>
-<p>Л4 (Найти GC-состав: gc_content)</p>
-<p>Л5 (Построить обратную цепь: reverse_complement)</p>
-<p>Л6 (Найти мотив: find_motif)</p>
-<p>К → Л1.</p>
-<p>К → Л2.</p>
-<p>К → Л3.</p>
-<p>К → Л4.</p>
-<p>К → Л5.</p>
-<p>К → Л6.</p>
-<p>Л4 → Л3: использует.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">
+<div data-fx="in@2" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); text-align: center;"><p style="margin: 0;">↓</p><p style="margin: 0;">Очистить</p><p data-fx="in@3" style="margin: 4px 0 0;"><code>clean_sequence()</code></p></div>
+<div data-fx="in@2" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); text-align: center;"><p style="margin: 0;">↓</p><p style="margin: 0;">Проверить буквы</p><p data-fx="in@3" style="margin: 4px 0 0;"><code>is_valid_dna()</code></p></div>
+<div data-fx="in@2 mark@4" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); text-align: center;"><p style="margin: 0;">↓</p><p style="margin: 0;">Посчитать нуклеотиды</p><p data-fx="in@3" style="margin: 4px 0 0;"><code>count_bases()</code></p></div>
+<div data-fx="in@2 mark@4" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); text-align: center;"><p style="margin: 0;">↓</p><p style="margin: 0;">Найти GC-состав</p><p data-fx="in@3" style="margin: 4px 0 0;"><code>gc_content()</code></p></div>
+<div data-fx="in@2" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); text-align: center;"><p style="margin: 0;">↓</p><p style="margin: 0;">Построить обратную цепь</p><p data-fx="in@3" style="margin: 4px 0 0;"><code>reverse_complement()</code></p></div>
+<div data-fx="in@2" style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); text-align: center;"><p style="margin: 0;">↓</p><p style="margin: 0;">Найти мотив</p><p data-fx="in@3" style="margin: 4px 0 0;"><code>find_motif()</code></p></div>
+</div>
+<p data-fx="in@4" style="margin-top: 12px;"><code>gc_content()</code> ⇢ <code>count_bases()</code>: использует (GC-состав считается через подсчет нуклеотидов).</p>
+</div>
 <h3><code>clean_sequence()</code> и <code>is_valid_dna()</code></h3>
 <p>Первые два листа дерева. <code>clean_sequence()</code> убирает пробелы и переводы строк и приводит буквы к верхнему регистру: <code>.split()</code> без аргумента режет строку по любым пробельным символам, а <code>"".join()</code> склеивает куски обратно. Функцию <code>is_valid_dna()</code> мы уже написали, когда разбирали предикаты. Каждая функция делает одно дело. Поэтому и проверить их можно по отдельности: очищенная строка проходит проверку, сырая нет.</p>
 <div class="runner" data-file="l07_58.py"><textarea>
@@ -795,8 +832,32 @@ print(is_valid_dna(raw))
 <ul><li><code>clean_sequence()</code> только чистит, <code>is_valid_dna()</code> из блока про <code>return</code> только проверяет</li><li>проверка неочищенной строки дает <code>False</code>: сначала очистка, потом проверка</li></ul>
 <h3>Инкрементная разработка <code>count_bases()</code></h3>
 <p>Как написать функцию и не утонуть в отладке? Маленькими шагами. Шаг первый: заготовка, которая ничего не считает, но уже вызывается и возвращает пустой словарь. Шаг второй: словарь с нулями и цикл, а внутри цикла временная печать, чтобы видеть, как растут счетчики. Шаг третий: функция работает, временную печать убираем и сверяем ответ с тем, который знаем заранее. Если на каком-то шаге что-то сломалось, ошибка почти наверняка в последних добавленных строках.</p>
+<p>Функцию пишут малыми шагами и проверяют после каждого.</p>
 <div class="anim" data-slide="S59" data-title="Инкрементная разработка  count_bases()">
-<pre class="code" data-lines="2-5:mark@2 2-5:plain@3">def count_bases(seq):
+<ol>
+<li data-fx="mark@1 plain@2">Заготовка с <code>return {}</code>: вызов работает и возвращает <code>{}</code>.</li>
+<li data-fx="mark@2 plain@3">Словарь и цикл; временный <code>print(base, counts)</code> в цикле показывает каждый шаг.</li>
+<li data-fx="mark@3">Временный <code>print</code> убран, ответ сверен с известным.</li>
+</ol>
+<pre class="code" data-fx="in@1 out@2">def count_bases(seq):
+    return {}
+
+print(count_bases("GATTACA"))</pre>
+<pre class="out" data-fx="in@1 out@2">{}</pre>
+<pre class="code" data-fx="in@2 out@3" data-lines="2-5:mark@2">def count_bases(seq):
+    counts = {"A": 0, "C": 0,
+              "G": 0, "T": 0}
+    for base in seq.upper():
+        counts[base] += 1
+        print(base, counts)   # временно
+    return counts
+
+print(count_bases("GATTACA"))</pre>
+<pre class="out" data-fx="in@2 out@3">G {'A': 0, 'C': 0, 'G': 1, 'T': 0}
+A {'A': 1, 'C': 0, 'G': 1, 'T': 0}
+T {'A': 1, 'C': 0, 'G': 1, 'T': 1}
+…</pre>
+<pre class="code" data-fx="in@3">def count_bases(seq):
     counts = {"A": 0, "C": 0,
               "G": 0, "T": 0}
     for base in seq.upper():
@@ -804,12 +865,8 @@ print(is_valid_dna(raw))
     return counts
 
 print(count_bases("GATTACA"))</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> В окне кода заготовка из двух строк <code>def count_bases(seq):</code> и <code>return {}</code> и под ней вызов <code>print(count_bases("GATTACA"))</code>, в окне вывода <code>{}</code>, подсвечен шаг 1.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> В коде появляются строки 2–5 и временная строка <code>print(base, counts)</code> в теле цикла (выделена серым), в окне вывода первые строки печати шагов, подсвечен шаг 2.</p>
-<p class="anim-cap" data-fx="in@3"><b>Шаг 3.</b> Временная строка исчезает, в окне вывода <code>{'A': 3, 'C': 1, 'G': 1, 'T': 2}</code>, подсвечен шаг 3.</p>
+<pre class="out" data-fx="in@3">{'A': 3, 'C': 1, 'G': 1, 'T': 2}</pre>
 </div>
-<p>Функцию пишут малыми шагами и проверяют после каждого:</p>
-<ol><li>Заготовка с <code>return {}</code>: вызов работает и возвращает <code>{}</code>.</li><li>Словарь и цикл; временный <code>print(base, counts)</code> в цикле показывает каждый шаг.</li><li>Временный <code>print</code> убран, ответ сверен с известным.</li></ol>
 <h3><code>gc_content()</code> через <code>count_bases()</code></h3>
 <p>В блоке про <code>return</code> функция <code>gc_content()</code> сама считала буквы в цикле. Теперь у нас есть <code>count_bases()</code>, и цикл больше не нужен: берем из словаря число G и C. Тело стало другим. А вызовы те же самые, и ответы те же: 0,5 и 0,0. Тот, кто пользуется функцией, ничего не заметит. В этом сила функции: чтобы ее вызвать, достаточно знать имя, параметры и что она возвращает.</p>
 <div class="runner" data-file="l07_60.py"><textarea>
@@ -835,7 +892,7 @@ print(gc_content(""))
 <h3><code>reverse_complement()</code></h3>
 <p>Обратная комплементарная цепь получается в два действия: развернуть строку и заменить каждую букву на парную, A на T, C на G и наоборот. Разворачивать мы умеем срезом с шагом минус один. Пары удобно хранить в словаре. Цикл идет по развернутой строке и приписывает к результату пару каждой буквы. Пример взят из задачи Rosalind, и ответ совпал с ответом задачи.</p>
 <div class="anim" data-slide="S78" data-title="reverse_complement()">
-<pre class="code">def reverse_complement(seq):
+<pre class="code" data-lines="9:mark@1 9:plain@2 5:mark@2 5:plain@3 6:mark@3 6:plain@4 10:mark@4">def reverse_complement(seq):
     pair = {"A": "T", "T": "A",
             "C": "G", "G": "C"}
     result = ""
@@ -845,10 +902,15 @@ print(gc_content(""))
 
 s = "AAAACCCGGT"
 print(reverse_complement(s))</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Исходная цепь <code>AAAACCCGGT</code>.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Под ней развернутая <code>TGGCCCAAAA</code>, стрелки показывают разворот.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Под ней комплементарная <code>ACCGGGTTTT</code>, пары букв соединены вертикальными черточками.</p>
-<p class="anim-cap" data-fx="in@4"><b>Шаг 4.</b> В окне вывода <code>ACCGGGTTTT</code>.</p>
+<div class="table-wrap"><table style="text-align: center;">
+<tbody>
+<tr data-fx="in@1"><td><code>s</code></td><td><code>A</code></td><td><code>A</code></td><td><code>A</code></td><td><code>A</code></td><td><code>C</code></td><td><code>C</code></td><td><code>C</code></td><td><code>G</code></td><td><code>G</code></td><td><code>T</code></td></tr>
+<tr data-fx="in@2"><td><code>s[::-1]</code></td><td><code>T</code></td><td><code>G</code></td><td><code>G</code></td><td><code>C</code></td><td><code>C</code></td><td><code>C</code></td><td><code>A</code></td><td><code>A</code></td><td><code>A</code></td><td><code>A</code></td></tr>
+<tr data-fx="in@3"><td></td><td>|</td><td>|</td><td>|</td><td>|</td><td>|</td><td>|</td><td>|</td><td>|</td><td>|</td><td>|</td></tr>
+<tr data-fx="in@3"><td>ответ</td><td><code>A</code></td><td><code>C</code></td><td><code>C</code></td><td><code>G</code></td><td><code>G</code></td><td><code>G</code></td><td><code>T</code></td><td><code>T</code></td><td><code>T</code></td><td><code>T</code></td></tr>
+</tbody>
+</table></div>
+<pre class="out" data-fx="in@4">ACCGGGTTTT</pre>
 </div>
 <p>Запустите пример и сравните вывод с разбором.</p>
 <div class="runner" data-file="l07_61.py"><textarea>
@@ -942,7 +1004,10 @@ analyze_sequence("GAUC", "GC")
 <h3>Рефакторинг программы без функций</h3>
 <p>Часто программа уже написана одним куском, и ее нужно привести в порядок. Слева такая программа: она делает то же, что <code>analyze_sequence()</code>, только все подряд. Находим связный кусок, например очистку во второй строке, и заменяем его вызовом функции. Потом проверку, потом подсчет GC, потом обратную цепь. После каждой замены запускаем программу и сравниваем вывод. В конце слева ничего не осталось, справа набор функций, а вывод тот же. Такое изменение кода без изменения поведения называют рефакторингом.</p>
 <div class="anim" data-slide="S60" data-title="Рефакторинг программы без функций">
-<pre class="code" data-lines="2:mark@1 2:plain@2 3:mark@2 3:plain@3 4-5:mark@3 4-5:plain@4 6-9:mark@4 6-9:plain@5">raw = " ggc att\n"
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start;">
+<div>
+<p style="margin: 0 0 6px; font-size: 14px; color: var(--muted);">без функций</p>
+<pre class="code" data-lines="2:mark@1 2:plain@2 3:mark@2 3:plain@3 4-5:mark@3 10:mark@3 4-5:plain@4 10:plain@4 6-9:mark@4 6-9:plain@5">raw = " ggc att\n"
 seq = "".join(raw.split()).upper()
 if len(set(seq) - set("ACGT")) == 0:
     gc = (seq.count("G")
@@ -954,14 +1019,25 @@ if len(set(seq) - set("ACGT")) == 0:
     print(round(gc / len(seq), 2), rc)
 else:
     print("не ДНК")</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Строка 2 подсвечена, справа подсвечен вызов <code>clean_sequence(raw)</code>.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Строка 3 подсвечена, справа <code>is_valid_dna(seq)</code>.</p>
-<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Строки 4–5 и деление в строке 10 подсвечены, справа <code>gc_content(seq)</code>.</p>
-<p class="anim-cap" data-fx="in@4 out@5"><b>Шаг 4.</b> Строки 6–9 подсвечены, справа <code>reverse_complement(seq)</code>.</p>
-<p class="anim-cap" data-fx="in@5"><b>Шаг 5.</b> Под обоими окнами вывод <code>0.5 AATGCC</code>.</p>
+<pre class="out" data-fx="in@5">0.5 AATGCC</pre>
+</div>
+<div>
+<p style="margin: 0 0 6px; font-size: 14px; color: var(--muted);">с функциями</p>
+<pre class="code" data-lines="2:mark@1 2:plain@2 3:mark@2 3:plain@3 6:mark@3 6:plain@4 7:mark@4 7:plain@5">def analyze_sequence(raw):
+    seq = clean_sequence(raw)
+    if not is_valid_dna(seq):
+        print("не ДНК")
+        return
+    gc = gc_content(seq)
+    rc = reverse_complement(seq)
+    print(round(gc, 2), rc)
+
+analyze_sequence(" ggc att\n")</pre>
+<pre class="out" data-fx="in@5">0.5 AATGCC</pre>
+</div>
+</div>
 </div>
 <p><span class="term">Рефакторингом</span> называют изменение кода, которое улучшает его и не меняет поведения.</p>
-<p>На рисунке: справа <code>analyze_sequence()</code> со слайда о композиции в ранней версии: без параметра <code>motif</code> и без строк с <code>count_bases()</code> и <code>find_motif()</code>, вызов <code>analyze_sequence(" ggc att\n")</code>; под обоими окнами одинаковый вывод <code>0.5 AATGCC</code>.</p>
 <h3>Какой должна быть функция</h3>
 <p>Соберем вместе, что делает функцию хорошей. Первое: одна цель. Проверка простая: попробуйте описать функцию одним предложением без слова «и». Второе: имя, по которому понятно, что она делает или что возвращает. Третье: функция общается с остальной программой только через параметры и <code>return</code>. Тогда ее можно проверить отдельно и перенести в другую программу.</p>
 <ul><li>У функции <span class="term">одна цель</span>, ее можно назвать одним простым предложением.</li><li>Имя говорит, что функция делает или возвращает: <code>gc_content</code>, <code>count_bases</code>.</li><li>Данные приходят через параметры, результат уходит через <code>return</code>.</li><li>Глобальные переменные функция не меняет.</li></ul>
@@ -1156,18 +1232,31 @@ help(gc_content)
 <h3>Модуль <code>seqtools.py</code></h3>
 <p>Переносим все функции в отдельный файл <code>seqtools.py</code>. Это и есть модуль: обычный файл с кодом на Python. Другая программа в той же папке подключает его импортом. Первый способ: <code>from seqtools import gc_content</code>, и дальше функция вызывается просто по имени. Второй способ: <code>import seqtools</code>, и тогда перед именем функции пишут имя модуля с точкой. Оба вызова печатают 0,5.</p>
 <div class="anim" data-slide="S79" data-title="Модуль  seqtools.py">
-<pre class="code" data-lines="4-5:mark@3">from seqtools import gc_content
+<div style="border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface);">
+<p style="margin: 0 0 6px; font-size: 14px; color: var(--muted);">одна папка</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start;">
+<div data-fx="in@1">
+<p style="margin: 0 0 6px; font-size: 14px; color: var(--muted);">файл <code>seqtools.py</code></p>
+<pre class="code">def clean_sequence(raw): ...
+def is_valid_dna(seq): ...
+def count_bases(seq): ...
+def gc_content(seq): ...
+def reverse_complement(seq): ...
+def find_motif(seq, motif): ...</pre>
+</div>
+<div data-fx="in@2">
+<p style="margin: 0 0 6px; font-size: 14px; color: var(--muted);">файл <code>analysis.py</code> <span data-fx="in@2">← import из <code>seqtools.py</code></span></p>
+<pre class="code" data-lines="3-5:in@3 4-5:mark@3">from seqtools import gc_content
 print(gc_content("GGCATT"))
 
 import seqtools
 print(seqtools.gc_content("GGCATT"))</pre>
-<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Файл <code>seqtools.py</code>.</p>
-<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Файл <code>analysis.py</code>, первые две строки кода и стрелка «import».</p>
-<p class="anim-cap" data-fx="in@3"><b>Шаг 3.</b> Подсветка строк 4–5 кода (<code>import seqtools</code>).</p>
+</div>
+</div>
+</div>
 </div>
 <p><span class="term">Модулем</span> называют файл <code>.py</code>, из которого другая программа импортирует функции.</p>
 <ul><li>после <code>import seqtools</code> функцию вызывают через имя модуля и точку</li></ul>
-<p>На рисунке: слева прямоугольник-файл <code>seqtools.py</code> со списком заголовков, тело каждой функции заменено многоточием: <code>def clean_sequence(raw): ...</code>, <code>def is_valid_dna(seq): ...</code>, <code>def count_bases(seq): ...</code>, <code>def gc_content(seq): ...</code>, <code>def reverse_complement(seq): ...</code>, <code>def find_motif(seq, motif): ...</code>. Справа прямоугольник-файл <code>analysis.py</code> с кодом со слайда. Стрелка от <code>seqtools.py</code> к <code>analysis.py</code> с подписью «import». Под обоими файлами общая рамка «одна папка».</p>
 <h3>Функция как аргумент</h3>
 <p><code>key=len</code> вы уже писали: <code>sorted()</code> сортировал строки по длине. Вместо <code>len</code> можно передать свою функцию. Обратите внимание: без скобок. Мы не вызываем <code>gc_content</code> сами, а отдаем ее <code>sorted()</code>, и та вызывает ее для каждой строки. GC-состав у ATAT ноль, у GATTACA около 0,29, у GGCC единица. В таком порядке строки и идут. <code>max()</code> с тем же ключом выбирает строку с самым высоким GC-составом.</p>
 <div class="runner" data-file="l07_81.py"><textarea>

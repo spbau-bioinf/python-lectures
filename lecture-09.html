@@ -36,7 +36,7 @@
 <div class="meta" data-slot="meta"></div>
 </header>
 <div class="goals rise" style="--i:1"><p>После лекции вы сможете</p><ul><li>читать и записывать текстовые файлы и таблицы CSV и TSV через <code>with</code>, <code>encoding="utf-8"</code> и модуль <code>csv</code>;</li><li>перехватывать исключения <code>try</code> и <code>except</code>, объяснять работу <code>else</code> и <code>finally</code> и бросать свое исключение <code>raise</code>;</li><li>находить ошибку по трассировке, <code>repr()</code> и журналу <code>logging</code> и собирать программу, которая проверяет вход и пишет отчет.</li></ul></div>
-<div class="slides" data-src="slides/lecture-09.html" data-title="Презентация лекции 9"></div>
+<div class="slides" data-src="slides/lecture-09.html" data-title="Презентация лекции 9" data-notes="slides/lecture-09-notes.js"></div>
 <section id="files">
 <h2>Чтение и запись текстовых файлов</h2>
 <aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Открывать файл через <code>with</code> и <code>encoding</code>: <code>with open(path, encoding="utf-8") as f:</code></li><li>Читать весь текст <code>f.read()</code>, строки по одной <code>for line in f:</code>, списком <code>f.readlines()</code></li><li>Очищать строку <code>.strip()</code>: в конце у нее <code>\n</code></li><li>Писать <code>"w"</code> (стирает старое) или <code>"a"</code> (дописывает), <code>\n</code> ставить самим</li><li>Указывать <code>encoding="utf-8"</code> всегда</li></ol></aside>

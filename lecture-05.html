@@ -49,6 +49,7 @@
 
     <section id="list-tuple">
       <h2>Список и кортеж</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Создавать список в квадратных скобках, кортеж через запятую.</li><li>Учитывать, что список изменяемый: элемент меняют присваиванием <code>seqs[0] = ...</code>, в конец дописывают <code>.append()</code>.</li><li>Писать кортеж из одного элемента с запятой: <code>("ATG",)</code>.</li><li>Учитывать, что <code>b = a</code> не копирует список, а дает ему второе имя.</li><li>Копировать список <code>a.copy()</code> или <code>a[:]</code>.</li><li>Проверять <code>is</code>, тот ли это объект, и <code>==</code>, равны ли значения.</li></ol></aside>
       <p>В лекции 4 цикл <code>for</code> перебирал буквы одной последовательности. В задаче Rosalind о консенсусе последовательностей семь, а в настоящем файле FASTA их тысячи. Семь переменных <code>s1</code>, <code>s2</code>, …, <code>s7</code> циклом не перебрать: цикл обходит элементы одной последовательности, а не разные имена. Нужна одна переменная, которая хранит много значений по порядку.</p>
       <div class="ask" data-slide="S4">
         <p class="ask-q">Как хранить в программе семь последовательностей, а не одну?</p>
@@ -287,6 +288,7 @@ print(a[0], b[0])
 
     <section id="slices-methods">
       <h2>Индексы, срезы, методы</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Брать срез <code>seqs[1:3]</code>: он дает новый список, конец не входит.</li><li>Добавлять <code>append</code> один элемент, <code>extend</code> или <code>+=</code> несколько.</li><li>Удалять <code>pop()</code> по индексу с возвратом, <code>remove(x)</code> по значению, <code>del a[i]</code> по индексу.</li><li>Вызывать метод, меняющий список на месте (in place), отдельной строкой: он возвращает <code>None</code>.</li><li>Строить список из последовательности <code>list()</code>, из строки <code>.split()</code>.</li><li>Обходить копию <code>seqs[:]</code>, если в цикле удаляются элементы.</li></ol></aside>
       <div class="ask" data-slide="S18">
         <p class="ask-q">Как взять первые три последовательности, а последнюю убрать?</p>
         <p class="ask-hint">Подсказка: вспомните срез строки из лекции 2: <code>seq[:3]</code>.</p>
@@ -475,6 +477,7 @@ print(a, b)
 
     <section id="unpacking">
       <h2>Распаковка</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Распаковывать запись: <code>name, length, gc = rec</code>.</li><li>Ставить слева столько имен, сколько элементов справа, иначе <code>ValueError</code>.</li><li>Менять значения местами одной строкой: <code>a, b = b, a</code>.</li><li>Собирать остаток в список именем со звездочкой: <code>first, *rest = seq</code>.</li><li>Распаковывать записи прямо в заголовке цикла: <code>for name, gc in records:</code>.</li></ol></aside>
       <p>Запись о последовательности хранится кортежем <code>rec = ("Rosalind_1", 8, 50.0)</code>. Индексами поля достают тремя строками: <code>name = rec[0]</code>, <code>length = rec[1]</code> и так далее. В каждой строке легко ошибиться номером: что лежит в <code>rec[2]</code>, длина или GC-состав?</p>
       <div class="ask" data-slide="S31">
         <p class="ask-q">Как разложить запись по трем переменным одной строкой?</p>
@@ -629,6 +632,7 @@ print(a, b)
 
     <section id="enumerate-zip">
       <h2><code>enumerate()</code> и <code>zip()</code></h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Получать номер и элемент сразу: <code>for i, b in enumerate(seq):</code>.</li><li>Нумеровать с единицы: <code>enumerate(seq, start=1)</code>.</li><li>Обходить две последовательности парами: <code>for a, b in zip(s, t):</code>.</li><li>Проверять равенство длин: <code>zip(s, t, strict=True)</code>.</li><li>Получать столбцы набора последовательностей: <code>zip(*seqs)</code>.</li><li>Собирать пары в список через <code>list()</code>, чтобы напечатать их все.</li></ol></aside>
       <div class="ask" data-slide="S41">
         <p class="ask-q">Нужна и буква, и ее номер. Как обойтись без <code>range(len(s))</code>?</p>
         <p class="ask-hint">Подсказка: в лекции 4 писали <code>for i in range(len(s)):</code> и внутри цикла брали букву <code>s[i]</code>.</p>
@@ -755,6 +759,7 @@ print(len(cols))
 
     <section id="sorting">
       <h2>Сортировка</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Сортировать список на месте <code>.sort()</code>, получать новый список <code>sorted()</code>.</li><li>Задавать ключ функцией без скобок: <code>key=len</code>, <code>key=str.lower</code>.</li><li>Переворачивать порядок: <code>reverse=True</code>.</li><li>Ставить поле сортировки первым в кортеже <code>(gc, name)</code>: кортежи сравниваются лексикографически.</li><li>Учитывать, что при равных ключах сохраняется исходный порядок.</li><li>Находить элемент с наибольшим ключом: <code>max(seqs, key=len)</code>.</li></ol></aside>
       <div class="ask" data-slide="S51">
         <p class="ask-q">Как упорядочить последовательности по длине, а не по алфавиту?</p>
         <p class="ask-hint">Подсказка: <code>"AT" &lt; "GATTACA"</code>, ведь <code>"A" &lt; "G"</code>: длина не важна.</p>
@@ -907,6 +912,7 @@ print(recs)
 
     <section id="comprehensions">
       <h2>Списковые включения</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Читать включение вслух: «выражение для каждого <code>x</code> из списка, если условие».</li><li>Ставить в начало то, что кладем в список, потом <code>for</code>, потом <code>if</code>.</li><li>Отбирать элементы условием <code>if</code> в конце включения.</li><li>Перебирать пары двумя <code>for</code>: первый внешний, второй внутренний.</li><li>Писать цикл, если во включении больше двух <code>for</code> и <code>if</code>.</li></ol></aside>
       <div class="ask" data-slide="S62">
         <p class="ask-q">Пустой список, цикл и <code>.append()</code>: можно ли короче?</p>
         <p class="ask-hint">Подсказка: <code>lens = []</code>, <code>for s in seqs:</code>, <code>lens.append(len(s))</code>.</p>
@@ -1074,6 +1080,7 @@ print(z)
 
     <section id="consensus">
       <h2>От FASTA к консенсусу</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Хранить набор последовательностей списком, записи кортежами <code>(id, seq)</code>.</li><li>Получать столбцы выравнивания: <code>zip(*seqs)</code>.</li><li>Строить строки матрицы включением, а не умножением <code>[[0] * n] * m</code>.</li><li>Копировать матрицу включением <code>[row[:] for row in m]</code>, а не срезом <code>m[:]</code>.</li><li>Считать профиль по столбцам, консенсус брать как <code>max("ACGT", key=c.count)</code>.</li><li>Описывать последовательность вектором признаков: <code>[s.count(b) for b in "ACGT"]</code>.</li></ol></aside>
       <div class="ask" data-slide="S73">
         <p class="ask-q">В FASTA семь последовательностей. Как получить их консенсус?</p>
         <p class="ask-hint">Подсказка: консенсус: строка из самых частых букв каждой позиции.</p>

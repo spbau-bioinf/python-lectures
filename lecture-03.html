@@ -49,6 +49,7 @@
 
     <section id="bool-compare">
       <h2>Тип <code>bool</code> и сравнения</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Учитывать, что сравнение дает значение типа <code>bool</code>: <code>True</code> или <code>False</code>.</li><li>Писать <code>==</code> для сравнения и <code>=</code> для присваивания.</li><li>Сравнивать строки с учетом регистра, при необходимости приводить их <code>.upper()</code> или <code>.lower()</code>.</li><li>Учитывать, что строки упорядочены по кодам символов: прописные раньше строчных.</li><li>Сравнивать строку с числом только на равенство: <code>&lt;</code> и <code>&gt;</code> дают <code>TypeError</code>.</li></ol></aside>
       <div class="ask" data-slide="S4">
         <p class="ask-q">Как записать в программе ответ «да» или «нет»?</p>
         <p class="ask-hint">Подсказка: какие типы данных мы уже знаем?</p>
@@ -140,6 +141,7 @@ print("5" &lt; 5)    # строку и число на порядок не ср�
 
     <section id="logic">
       <h2>Логические операторы</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Соединять условия через <code>and</code>, <code>or</code>, <code>not</code> по смыслу союзов «и», «или», «не».</li><li>Учитывать порядок: сравнения, затем <code>not</code>, <code>and</code>, <code>or</code>; при сомнении ставить скобки.</li><li>Учитывать, что сравнения подряд образуют цепочку: <code>a &lt; b <span class="term"> c</code> означает <code>a &lt; b and b </span> c</code>.</li><li>Писать сравнение полностью в каждой части: <code>base <span class="term"> "A" or base </span> "C"</code>.</li><li>Учитывать, что <code>in</code> для строк ищет подстроку: <code>"" in "ACGT"</code> истинно.</li><li>Ставить безопасную проверку слева в <code>and</code>.</li></ol></aside>
       <div class="ask" data-slide="S14">
         <p class="ask-q">Последовательность длиннее 100 букв и без N: как проверить оба условия сразу?</p>
         <p class="ask-hint">Подсказка: как бы вы сказали это по-русски?</p>
@@ -252,6 +254,7 @@ print(len(seq) &gt; 0 and seq[0] == "&gt;")
 
     <section id="if-elif-else">
       <h2><code>if</code>, <code>elif</code>, <code>else</code></h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Заканчивать строку <code>if</code>, <code>elif</code>, <code>else</code> двоеточием, а ветвь выделять отступом.</li><li>Учитывать, что в цепочке выполняется только первая истинная ветвь.</li><li>Ставить узкое условие раньше широкого.</li><li>Проверять граничные значения: в какую ветвь они попадут.</li><li>Писать серию <code>if</code>, если должны сработать несколько независимых проверок.</li><li>Записывать пустую ветвь через <code>pass</code>.</li></ol></aside>
       <div class="ask" data-slide="S26">
         <p class="ask-q">Как сделать, чтобы строка кода выполнялась не всегда?</p>
         <p class="ask-hint">Подсказка: файл FASTA состоит из строк двух видов.</p>
@@ -342,6 +345,7 @@ if gc &gt; 0.3:
 
     <section id="truth-none">
       <h2>Истинность и <code>None</code></h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Учитывать, что ложны <code>None</code>, <code>False</code>, <code>0</code>, <code>0.0</code>, пустые строки и коллекции.</li><li>Писать <code>if seq:</code> вместо <code>len(seq) &gt; 0</code> и <code>if flag:</code> вместо <code>flag == True</code>.</li><li>Учитывать, что <code>or</code> и <code>and</code> возвращают один из операндов.</li><li>Обозначать отсутствие значения через <code>None</code>.</li><li>Проверять <code>None</code> через <code>is None</code> и <code>is not None</code>, а значения через <code>==</code>.</li></ol></aside>
       <div class="ask" data-slide="S38">
         <p class="ask-q">Можно ли написать <code>if seq:</code>, когда <code>seq</code> строка?</p>
         <p class="ask-hint">Подсказка: вспомните ловушку с <code>or "C"</code>.</p>
@@ -443,6 +447,7 @@ print(gc is None, gc == 0, None is None)
 
     <section id="fasta-check">
       <h2>Простые условия и проверка FASTA</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Заменять вложенные <code>if</code> без <code>else</code> условием с <code>and</code>.</li><li>Записывать двойное сравнение цепочкой: <code>1 &lt;= n &lt;= 25</code>.</li><li>Проверять ошибки первыми ветвями, нормальный случай оставлять в <code>else</code>.</li><li>Выбирать одно из двух значений условным выражением <code>a if условие else b</code>.</li><li>Проверять букву через <code>in</code> со строкой-алфавитом, предварительно убедившись, что это одна буква.</li></ol></aside>
       <div class="ask" data-slide="S50">
         <p class="ask-q">Как прочитать проверку с тремя уровнями отступов?</p>
         <p class="ask-hint">Подсказка: найдите, где обрабатывается запись без знака <code>&gt;</code>.</p>

@@ -39,6 +39,7 @@
 <div class="slides" data-src="slides/lecture-08.html" data-title="Презентация лекции 8" data-notes="slides/lecture-08-notes.js"></div>
 <section id="pattern">
 <h2>Понятие шаблона</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Подключать модуль: <code>import re</code></li><li>Искать первое совпадение: <code>re.search(шаблон, текст)</code></li><li>Проверять результат на <code>None</code></li><li>Брать текст <code>.group()</code>, место <code>.span()</code> и <code>.start()</code></li><li>Выбирать метод строки, если искомая строка известна заранее</li></ol></aside>
 <p>Методы строк ищут то, что мы знаем заранее: <code>.find("ATG")</code> найдет именно <code>ATG</code>. Сегодня задача другая: найти строку, о которой известен только ее вид. Например, номер доступа белка: мы не знаем его значения, но знаем, из каких символов он состоит. Для таких задач есть регулярные выражения и модуль <code>re</code>. В конце лекции мы разберем настоящие заголовки UniProt и найдем мотив в последовательности белка.</p>
 <p>Первый блок короткий. Мы поймем, что такое шаблон, и сделаем первый поиск модулем <code>re</code>.</p>
 <div class="ask" data-slide="S4">
@@ -68,11 +69,11 @@ print(re.search("ATG", "CCGTA"))
 </pre><ul><li><code>False</code></li><li><code>-1</code></li><li data-correct><code>None</code></li><li><code>''</code></li></ul>
 <p class="quiz-why">Совпадения нет, и <code>re.search()</code> возвращает <code>None</code>, а не <code>False</code> и не <code>-1</code>, как <code>.find()</code>. Вариант а (<code>False</code>) выбирают те, кто думает, что <code>re.search()</code> работает как <code>in</code>. Вариант б (<code>-1</code>) выбирают по аналогии с <code>.find()</code>. Вариант г (<code>''</code>) выбирают те, кто ждет «пустую находку».</p>
 </div>
-<aside class="note"><p><b>Коротко о разделе</b></p><ol><li>Подключать модуль: <code>import re</code></li><li>Искать первое совпадение: <code>re.search(шаблон, текст)</code></li><li>Проверять результат на <code>None</code></li><li>Брать текст <code>.group()</code>, место <code>.span()</code> и <code>.start()</code></li><li>Выбирать метод строки, если искомая строка известна заранее</li></ol></aside>
 </section>
 
 <section id="syntax">
 <h2>Синтаксис: классы символов, квантификаторы, якоря, группы</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Перечислять символы в <code>[ ]</code> и исключать в <code>[^ ]</code></li><li>Писать <code>\d</code>, <code>\w</code>, <code>\s</code> и <code>.</code> вместо длинных классов</li><li>Писать шаблоны сырыми строками <code>r"..."</code></li><li>Повторять элемент: <code>*</code>, <code>+</code>, <code>?</code>, <code>{n}</code>, <code>{n,m}</code></li><li>Привязывать шаблон к началу и концу: <code>^</code>, <code>$</code></li><li>Экранировать метасимволы: <code>\|</code>, <code>\.</code></li><li>Запоминать часть скобками, брать <code>.group(1)</code>; выбирать одно из двух: <code>(sp|tr)</code></li></ol></aside>
 <p>Это главный блок лекции. Мы соберем шаблон из четырех видов деталей: классы символов, квантификаторы, якоря и группы; к ним добавится экранирование. В конце блока разберем заголовок FASTA шаблоном с группами.</p>
 <div class="ask" data-slide="S12">
 <p class="ask-q">Как записать «любая цифра», не перечисляя все десять?</p>
@@ -190,11 +191,11 @@ m = re.search(r"^&gt;\w+", h)
 print(m.group(), m.span())
 </textarea></div>
 </div>
-<aside class="note"><p><b>Коротко о разделе</b></p><ol><li>Перечислять символы в <code>[ ]</code> и исключать в <code>[^ ]</code></li><li>Писать <code>\d</code>, <code>\w</code>, <code>\s</code> и <code>.</code> вместо длинных классов</li><li>Писать шаблоны сырыми строками <code>r"..."</code></li><li>Повторять элемент: <code>*</code>, <code>+</code>, <code>?</code>, <code>{n}</code>, <code>{n,m}</code></li><li>Привязывать шаблон к началу и концу: <code>^</code>, <code>$</code></li><li>Экранировать метасимволы: <code>\|</code>, <code>\.</code></li><li>Запоминать часть скобками, брать <code>.group(1)</code>; выбирать одно из двух: <code>(sp|tr)</code></li></ol></aside>
 </section>
 
 <section id="re-module">
 <h2>Модуль <code>re</code>: поиск, извлечение, замена</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Искать все совпадения: <code>re.findall(шаблон, текст)</code></li><li>Учитывать, что группы меняют вид списка: строки или кортежи</li><li>Собирать словарь из пар: <code>dict(re.findall(шаблон, текст))</code></li><li>Заменять: <code>re.sub(шаблон, замена, текст)</code></li><li>Выбирать функцию по результату: <code>Match</code> или <code>None</code>, список, новая строка</li></ol></aside>
 <p>Шаблоны мы составлять умеем. Теперь две новые функции модуля <code>re</code>: одна находит все совпадения, другая заменяет их.</p>
 <div class="ask" data-slide="S24">
 <p class="ask-q">Как найти все совпадения, а не только первое?</p>
@@ -262,11 +263,11 @@ s = "baaac aa"
 print(re.sub(r"a+", "-", s))
 </textarea></div>
 </div>
-<aside class="note"><p><b>Коротко о разделе</b></p><ol><li>Искать все совпадения: <code>re.findall(шаблон, текст)</code></li><li>Помнить, что группы меняют вид списка: строки или кортежи</li><li>Собирать словарь из пар: <code>dict(re.findall(шаблон, текст))</code></li><li>Заменять: <code>re.sub(шаблон, замена, текст)</code></li><li>Выбирать функцию по результату: <code>Match</code> или <code>None</code>, список, новая строка</li></ol></aside>
 </section>
 
 <section id="greedy">
 <h2>Жадность квантификаторов и типичные ошибки</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Учитывать, что <code>*</code> и <code>+</code> берут как можно больше</li><li>Ограничивать захват: <code>*?</code>, <code>+?</code> или класс <code>[^…]</code></li><li>Искать по всей строке <code>re.search()</code>, а не <code>re.match()</code></li><li>Писать <code>r</code> перед шаблоном: без него <code>\b</code> становится backspace</li><li>Проверять шаблон на коротком примере</li></ol></aside>
 <p>В этом блоке мы поймем, почему шаблон захватывает больше, чем нужно, и разберем две ловушки, о которых предупреждает руководство Kuchling по регулярным выражениям.</p>
 <div class="ask" data-slide="S32">
 <p class="ask-q">Сколько заберет <code>.+</code>, если точка пускает и пробел?</p>
@@ -408,11 +409,11 @@ s = "AGTACT"
 print(re.findall(r"A.*?T", s))
 </textarea></div>
 </div>
-<aside class="note"><p><b>Коротко о разделе</b></p><ol><li>Помнить, что <code>*</code> и <code>+</code> берут как можно больше</li><li>Ограничивать захват: <code>*?</code>, <code>+?</code> или класс <code>[^…]</code></li><li>Искать по всей строке <code>re.search()</code>, а не <code>re.match()</code></li><li>Писать <code>r</code> перед шаблоном: без него <code>\b</code> становится backspace</li><li>Проверять шаблон на коротком примере</li></ol></aside>
 </section>
 
 <section id="fasta-motifs">
 <h2>Заголовки FASTA, мотивы, идентификаторы</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Доставать номер доступа и имя записи шаблоном <code>^&gt;(sp|tr)\|([^|]+)\|(\w+)</code></li><li>Искать номера доступа в тексте: <code>re.findall()</code> с шаблоном UniProt в скобках, номер стоит первым в кортеже</li><li>Обходить строки <code>.splitlines()</code> и пропускать <code>None</code></li><li>Переводить PROSITE: <code>{P}</code> в <code>[^P]</code>, <code>x</code> в <code>.</code>, <code>x(2,4)</code> в <code>.{2,4}</code></li><li>Переводить коды IUPAC в классы: <code>R</code> в <code>[AG]</code></li><li>Искать перекрывающиеся вхождения циклом: <code>re.search()</code> с <code>^</code> по срезу <code>s[i:]</code></li></ol></aside>
 <p>Последний блок собирает все вместе. Мы разберем заголовок UniProt по полям, достанем номера доступа из файла FASTA и найдем мотив в последовательности белка.</p>
 <h3>Заголовок UniProt по полям</h3>
 <p>Это заголовок записи инсулина человека в UniProt. До первого пробела идут три поля через вертикальную черту. Первое поле говорит, из какого раздела UniProtKB взята запись: <code>sp</code> значит Swiss-Prot, проверенные записи, <code>tr</code> значит TrEMBL, записи без ручной проверки. Второе поле номер доступа, третье имя записи: мнемоника белка, подчеркивание и мнемоника вида. После пробела идут название белка и поля «ключ=значение», которые мы уже разбирали. Под каждым полем написана часть шаблона, который его достает.</p>
@@ -525,7 +526,6 @@ print(m.group(1), m.group(2))
 print(m.group(3))
 </textarea></div>
 </div>
-<aside class="note"><p><b>Коротко о разделе</b></p><ol><li>Доставать номер доступа и имя записи шаблоном <code>^&gt;(sp|tr)\|([^|]+)\|(\w+)</code></li><li>Искать номера доступа в тексте: <code>re.findall()</code> с шаблоном UniProt в скобках, номер стоит первым в кортеже</li><li>Обходить строки <code>.splitlines()</code> и пропускать <code>None</code></li><li>Переводить PROSITE: <code>{P}</code> в <code>[^P]</code>, <code>x</code> в <code>.</code>, <code>x(2,4)</code> в <code>.{2,4}</code></li><li>Переводить коды IUPAC в классы: <code>R</code> в <code>[AG]</code></li><li>Искать перекрывающиеся вхождения циклом: <code>re.search()</code> с <code>^</code> по срезу <code>s[i:]</code></li></ol></aside>
 </section>
 
 <section id="summary">

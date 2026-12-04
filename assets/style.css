@@ -328,6 +328,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .note.warn { background: var(--sun-soft); }
 .note.warn::before { content: "!"; background: var(--sun); color: #1A1505; }
 .note p { margin: 0; }
+.note > * { grid-column: 2; min-width: 0; }
+.note > * + * { margin-top: 8px; }
+.note ol, .note ul { margin-bottom: 0; padding-left: 22px; }
 
 .table-wrap { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); border-radius: var(--r-md); }
 table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); }

@@ -106,10 +106,10 @@ window.COURSE = {
         },
         {
           "id": "09",
-          "title": "Файлы, исключения и сквозной проект",
-          "summary": "open и with, чтение и запись, try/except, мини-анализатор FASTA.",
-          "minutes": 45,
-          "soon": true
+          "title": "Файлы, исключения и программа анализа FASTA",
+          "summary": "open и with, CSV и TSV, try, except, raise, logging, программа анализа FASTA.",
+          "minutes": 80,
+          "file": "lecture-09.html"
         }
       ]
     }

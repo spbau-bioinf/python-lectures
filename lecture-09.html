@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Файлы, исключения и программа анализа FASTA</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Unbounded:wght@500;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/course.js"></script>
+  <script src="assets/app.js"></script>
+</head>
+<body data-lecture="09">
+<div class="read-progress" aria-hidden="true"><i></i></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" type="button" aria-label="Содержание курса"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <a class="brand" href="index.html" data-logo><span class="brand-name">PYTHON</span></a>
+  <nav class="crumbs" aria-label="Путь"></nav>
+  <div class="tools">
+    <button class="icon-btn theme-btn" type="button" aria-label="Сменить тему"></button>
+  </div>
+</header>
+<div class="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Лекции курса"></aside>
+
+  <main class="lecture">
+<header class="lecture-head rise">
+<p class="eyebrow" data-slot="eyebrow"></p>
+<h1>Файлы, исключения и программа анализа FASTA</h1>
+<p class="lead">Как прочитать данные из файла, не сломаться на плохом входе и оставить отчет: чтение и запись файлов, таблицы CSV и TSV, исключения, отладка и журнал, программа анализа FASTA целиком.</p>
+<div class="meta" data-slot="meta"></div>
+</header>
+<div class="goals rise" style="--i:1"><p>После лекции вы сможете</p><ul><li>читать и записывать текстовые файлы и таблицы CSV и TSV через <code>with</code>, <code>encoding="utf-8"</code> и модуль <code>csv</code>;</li><li>перехватывать исключения <code>try</code> и <code>except</code>, объяснять работу <code>else</code> и <code>finally</code> и бросать свое исключение <code>raise</code>;</li><li>находить ошибку по трассировке, <code>repr()</code> и журналу <code>logging</code> и собирать программу, которая проверяет вход и пишет отчет.</li></ul></div>
+<div class="slides" data-src="slides/lecture-09.html" data-title="Презентация лекции 9"></div>
+<section id="files">
+<h2>Чтение и запись текстовых файлов</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Открывать файл через <code>with</code> и <code>encoding</code>: <code>with open(path, encoding="utf-8") as f:</code></li><li>Читать весь текст <code>f.read()</code>, строки по одной <code>for line in f:</code>, списком <code>f.readlines()</code></li><li>Очищать строку <code>.strip()</code>: в конце у нее <code>\n</code></li><li>Писать <code>"w"</code> (стирает старое) или <code>"a"</code> (дописывает), <code>\n</code> ставить самим</li><li>Указывать <code>encoding="utf-8"</code> всегда</li></ol></aside>
+<p>До сих пор FASTA-текст жил у нас в строке прямо в коде. Настоящие данные приходят файлом, и этот файл может не найтись, оказаться пустым или испорченным. Сегодня мы научимся читать и писать файлы, перехватывать ошибки и вести журнал работы программы. В конце соберем программу: она читает <code>sequences.fasta</code>, проверяет записи и пишет таблицу-отчет.</p>
+<p>Первый блок о файлах: как открыть файл, прочитать его целиком и по строкам, записать результат и не потерять русские буквы.</p>
+<div class="ask" data-slide="S4">
+<p class="ask-q">FASTA был строкой в коде. Как прочитать его из файла?</p>
+<pre class="code">&gt;seq1
+ATGCGATCGATCGATCG
+&gt;seq2
+ATATGCGCGATAT
+&gt;seq3
+GGCGCGATATATGC</pre><div class="ask-a"><p>Программе нужны три вещи: где лежит файл (путь), как перевести его байты в буквы (кодировка) и что с ним делать, читать или писать (режим). Все три задаются при открытии файла функцией <code>open()</code>. Прочитать текст можно целиком или по строкам.</p></div>
+</div>
+<h3><code>open()</code> и <code>with</code></h3>
+<p>Функция <code>open()</code> получает путь к файлу и кодировку. Путь <code>"sequences.fasta"</code> относительный: Python ищет файл в текущей рабочей папке, то есть там, откуда запустили программу, а не обязательно рядом с файлом <code>.py</code>. Абсолютный путь начинается от корня диска, например <code>C:\Users\...</code>. Обратите внимание на первую строку вывода: <code>open()</code> вернула не текст, а файловый объект. Он знает имя файла, режим и кодировку, а текст дает метод <code>.read()</code>. В файле 65 символов и три знака <code>&gt;</code>. Слово <code>with</code> открывает блок, а файловый объект работает в нем как менеджер контекста: когда блок кончается, файл закрывается сам, и <code>f.closed</code> уже <code>True</code>.</p>
+<div class="runner" data-file="l09_05.py"><textarea>
+# в браузере нет папки с файлами: создаем sequences.fasta
+with open("sequences.fasta", "w", encoding="utf-8") as f:
+    f.write("""\
+&gt;seq1
+ATGCGATCGATCGATCG
+&gt;seq2
+ATATGCGCGATAT
+&gt;seq3
+GGCGCGATATATGC
+""")
+# --- программа ---
+
+with open("sequences.fasta",
+          encoding="utf-8") as f:
+    print(f)
+    text = f.read()
+print(len(text), text.count("&gt;"))
+print(f.closed)
+</textarea></div>
+<ul><li><code>open()</code> возвращает <span class="term">файловый объект</span>, а не текст</li><li>путь <code>"sequences.fasta"</code> ищется в <span class="term">текущей рабочей папке</span>: откуда запустили программу, не обязательно рядом с <code>.py</code></li><li><code>encoding="utf-8"</code>: кодировка файла</li><li><code>with</code> закрывает файл после блока, даже при ошибке: файл служит <span class="term">менеджером контекста</span></li></ul>
+<h3>Чтение по строкам</h3>
+<p>У файлового объекта есть текущее место чтения, как закладка в книге. <code>readline()</code> прочитала первую строку и сдвинула закладку. Цикл <code>for</code> начал со второй строки, поэтому заголовок <code>&gt;seq1</code> в вывод не попал, только <code>&gt;seq2</code> и <code>&gt;seq3</code>. Посмотрите на последнюю строку вывода: в <code>'&gt;seq1'</code> пять видимых символов, а длина 6. Шестой символ <code>\n</code>, перевод строки, он остается в конце каждой прочитанной строки. Поэтому строку из файла почти всегда сначала очищают <code>.strip()</code>.</p>
+<div class="runner" data-file="l09_06.py"><textarea>
+# в браузере нет папки с файлами: создаем sequences.fasta
+with open("sequences.fasta", "w", encoding="utf-8") as f:
+    f.write("""\
+&gt;seq1
+ATGCGATCGATCGATCG
+&gt;seq2
+ATATGCGCGATAT
+&gt;seq3
+GGCGCGATATATGC
+""")
+# --- программа ---
+
+with open("sequences.fasta",
+          encoding="utf-8") as f:
+    first = f.readline()
+    for line in f:
+        if line.startswith("&gt;"):
+            print(line.strip())
+print(len(first), len(first.strip()))
+</textarea></div>
+<ul><li>строка из файла кончается символом <code>\n</code>: на экране его не видно</li><li>файл помнит место чтения: <code>for</code> продолжает после <code>readline()</code></li><li><code>.strip()</code> убирает <code>\n</code> и пробелы по краям</li></ul>
+<h3>Запись: режимы <code>"w"</code> и <code>"a"</code></h3>
+<p>Второй аргумент <code>open()</code> задает режим. Режим <code>"w"</code> открывает файл для записи: если файла нет, он создается, а если есть, его содержимое стирается сразу при открытии. Режим <code>"a"</code> дописывает в конец. Метод <code>.write()</code> пишет ровно ту строку, которую получил: перевод строки мы ставим сами, символом <code>\n</code>. Он возвращает число записанных символов: в строке <code>"seq1\n"</code> их пять. Список в последней строке показывает строки файла вместе с <code>\n</code>.</p>
+<div class="runner" data-file="l09_07.py"><textarea>
+with open("ids.txt", "w",
+          encoding="utf-8") as out:
+    n = out.write("seq1\n")
+    out.write("seq2\n")
+with open("ids.txt", "a",
+          encoding="utf-8") as out:
+    out.write("seq3\n")
+print(n)
+with open("ids.txt",
+          encoding="utf-8") as f:
+    print(f.readlines())
+</textarea></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Режим</th><th>Что делает</th><th>Файла нет</th><th>Файл есть</th></tr></thead>
+<tbody>
+<tr><td><code>"r"</code></td><td>чтение (по умолчанию)</td><td>ошибка</td><td>читает</td></tr>
+<tr><td><code>"w"</code></td><td>запись</td><td>создает</td><td><span class="term">стирает</span> и пишет</td></tr>
+<tr><td><code>"a"</code></td><td>дописывание</td><td>создает</td><td>пишет в конец</td></tr>
+</tbody>
+</table></div>
+<h3>Кодировка: всегда <code>encoding="utf-8"</code></h3>
+<p>Мы помним из лекции 2: в файле лежат байты, а кодировка переводит их в буквы. Записали «ГЦ-состав» в UTF-8, прочитали той же программой как cp1251 и получили кракозябры. Ровно это происходит, когда кодировку не указали: Python берет кодировку системы. В Linux и macOS обычно UTF-8, а на русской Windows в Python 3.14 и раньше cp1251. В Python 3.15 по умолчанию уже UTF-8, но у коллеги может стоять 3.12 или 3.14, и программа, которая работала у вас, у него сломается. Поэтому правило одно: <code>encoding="utf-8"</code> всегда, при чтении и при записи.</p>
+<div class="runner" data-file="l09_08.py"><textarea>
+with open("note.txt", "w",
+          encoding="utf-8") as f:
+    f.write("ГЦ-состав")
+with open("note.txt",
+          encoding="cp1251") as f:
+    print(f.read())
+with open("note.txt",
+          encoding="utf-8") as f:
+    print(f.read())
+</textarea></div>
+<ul><li>без <code>encoding</code>: в Python 3.14 и раньше кодировка системы (на русской Windows cp1251), с Python 3.15 UTF-8</li><li>поэтому <code>encoding="utf-8"</code> пишут всегда, при чтении и при записи</li></ul>
+<div class="quiz" data-id="l09-q1" data-slide="S9">
+<p class="quiz-q">Что напечатает программа?</p>
+<pre class="code">with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("A")
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("B")
+with open("log.txt", encoding="utf-8") as f:
+    print(f.read())
+</pre><ul><li><code>AB</code></li><li data-correct><code>B</code></li><li><code>A</code></li><li>пустая строка</li></ul>
+<p class="quiz-why">Второе открытие в режиме <code>"w"</code> стерло файл, в нем осталась только <code>B</code>. Вариант а (<code>AB</code>) выбирают те, кто думает, что <code>"w"</code> дописывает. Вариант в (<code>A</code>) выбирают те, кто считает, что существующий файл не перезаписывается. Вариант г (пустая строка) выбирают те, кто думает, что режим <code>"w"</code> стирает файл при закрытии и записанное пропадает.</p>
+</div>
+<div class="walk" data-slide="S10">
+<p class="task"><b>Задача 1.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">with open("sequences.fasta",
+          encoding="utf-8") as f:
+    lines = f.readlines()
+print(len(lines))
+print(len(lines[1]))
+print(len(lines[1].strip()))</pre>
+<div class="anim" data-id="l09-task1" data-title="Разбор задачи 1">
+<div class="table-wrap"><table>
+<thead><tr><th>Шаг</th><th>Что происходит</th><th>Результат</th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td>1</td><td><code>readlines()</code>: в файле 3 заголовка и 3 последовательности</td><td><code>len(lines)</code> равно <code>6</code></td></tr>
+<tr data-fx="in@2"><td>2</td><td><code>lines[1]</code>: <code>'ATGCGATCGATCGATCG\n'</code>, 17 букв и <code>\n</code></td><td><code>18</code></td></tr>
+<tr data-fx="in@3"><td>3</td><td><code>.strip()</code> убирает <code>\n</code></td><td><code>17</code></td></tr>
+</tbody>
+</table></div>
+<pre class="out" data-fx="in@4">6
+18
+17</pre>
+<p data-fx="in@4"><code>6</code>, <code>18</code>, <code>17</code>: каждая строка из <code>readlines()</code> сохраняет <code>\n</code> в конце.</p>
+<p data-fx="in@4">Типичные неверные ответы: <code>3</code> (считают записи, а не строки), <code>17</code> и <code>17</code> (забывают <code>\n</code>), <code>6</code>, <code>6</code>, <code>5</code> (считают индексы с 1: <code>lines[1]</code> для них заголовок <code>'&gt;seq1\n'</code>).</p>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_1.py"><textarea>
+# в браузере нет папки с файлами: создаем sequences.fasta
+with open("sequences.fasta", "w", encoding="utf-8") as f:
+    f.write("""\
+&gt;seq1
+ATGCGATCGATCGATCG
+&gt;seq2
+ATATGCGCGATAT
+&gt;seq3
+GGCGCGATATATGC
+""")
+# --- программа ---
+
+with open("sequences.fasta",
+          encoding="utf-8") as f:
+    lines = f.readlines()
+print(len(lines))
+print(len(lines[1]))
+print(len(lines[1].strip()))
+</textarea></div>
+</div>
+</section>
+
+<section id="csv">
+<h2>Таблицы CSV и TSV, модуль <code>csv</code></h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Разбирать CSV модулем <code>csv</code>, а не <code>split(",")</code></li><li>Открывать файл таблицы с <code>newline=""</code> и <code>encoding="utf-8"</code></li><li>Читать строки списками: <code>for row in csv.reader(f):</code></li><li>Писать TSV: <code>csv.writer(f, delimiter="\t", lineterminator="\n")</code></li><li>Превращать поля-числа <code>int()</code> и <code>float()</code>: все поля приходят строками</li></ol></aside>
+<p>Таблицы в биоинформатике чаще всего хранят текстом: метаданные образцов, результаты анализа, наш будущий отчет. Вопрос блока: почему такую таблицу нельзя просто разрезать <code>split(",")</code>? Разберемся, как такой текст устроен и почему его читают модулем <code>csv</code>.</p>
+<h3>CSV vs TSV</h3>
+<p>CSV, comma-separated values, значения через запятую; TSV, tab-separated values, значения через табуляцию. Сложность в поле, внутри которого есть запятая: «insulin, chain A». В CSV такое поле берут в двойные кавычки, поэтому строку CSV нельзя резать по каждой запятой. В TSV табуляция внутри поля запрещена, и кавычки не нужны.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>CSV</th><th>TSV</th></tr></thead>
+<tbody>
+<tr><td>Разделитель полей</td><td>запятая <code>,</code></td><td>табуляция <code>\t</code>, внутри поля запрещена</td></tr>
+<tr><td>Строка таблицы</td><td><code>seq1,"insulin, chain A",21</code></td><td><code>seq1→insulin, chain A→21</code></td></tr>
+<tr><td>Запятая внутри поля</td><td>поле в кавычках <code>"…"</code></td><td>без кавычек</td></tr>
+<tr><td>Перевод строки внутри поля</td><td>поле в кавычках</td><td>нельзя: запись занимает одну строку</td></tr>
+</tbody>
+</table></div>
+<h3><code>csv.reader</code> vs <code>split(",")</code></h3>
+<p>Модуль <code>csv</code> из стандартной библиотеки читает и пишет такие таблицы. Функция <code>csv.reader</code> получает открытый файл и в цикле выдает каждую строку списком полей. Файл для <code>csv</code> открываем с <code>newline=""</code>: перевод строки может стоять и внутри поля в кавычках, и разбирать его должен сам модуль. Поле с запятой в кавычках пришло целиком: <code>'insulin, chain A'</code>, а сами кавычки модуль убрал. Нижние две строки кода делают то же «вручную»: <code>split(",")</code> режет по каждой запятой, и поле развалилось на два куска с кавычками. Обратите внимание: число <code>21</code> пришло строкой <code>'21'</code>, считать с ним придется через <code>int()</code>.</p>
+<div class="runner" data-file="l09_14.py"><textarea>
+# в браузере нет папки с файлами: создаем genes.csv
+with open("genes.csv", "w", encoding="utf-8") as f:
+    f.write("""\
+id,description,length
+seq1,"insulin, chain A",21
+seq2,GAPDH,335
+""")
+# --- программа ---
+
+import csv
+with open("genes.csv", newline="",
+          encoding="utf-8") as f:
+    for row in csv.reader(f):
+        print(row)
+line = 'seq1,"insulin, chain A",21'
+print(line.split(","))
+</textarea></div>
+<ul><li><code>csv.reader</code> дает каждую строку списком полей, все поля приходят строками</li><li>файл для <code>csv</code> открывают с <code>newline=""</code>: переводы строк разбирает сам модуль</li></ul>
+<h3>Запись TSV: <code>csv.writer</code></h3>
+<p>Это заготовка нашего отчета, сразу функцией <code>write_report()</code>: она получает строки таблицы и имя файла. Строки лежат в списке списков, как в лекции 5. Объект <code>csv.writer</code> получает файл и разделитель <code>"\t"</code>. Метод <code>.writerow()</code> пишет одну строку: заголовок с именами столбцов. Метод <code>.writerows()</code> пишет сразу весь список. Числа 17 и 0.53 модуль сам превратил в текст, и <code>str()</code> вызывать не нужно. Такой файл откроет и Excel. Функцию вместе со строкой <code>import csv</code> положим в <code>seqtools.py</code>, рядом с функциями лекции 7: в блоке 5 ее вызовет программа.</p>
+<div class="runner" data-file="l09_15.py"><textarea>
+import csv
+def write_report(rows, path):
+    with open(path, "w", newline="",
+              encoding="utf-8") as f:
+        w = csv.writer(f, delimiter="\t",
+                       lineterminator="\n")
+        w.writerow(["id", "length", "gc"])
+        w.writerows(rows)
+rows = [["seq1", 17, 0.53], ["seq2", 13, 0.38]]
+write_report(rows, "report.tsv")
+with open("report.tsv", encoding="utf-8") as f:
+    print(f.read())
+</textarea></div>
+<ul><li><code>delimiter="\t"</code> делает из CSV таблицу TSV, <code>lineterminator="\n"</code> ставит в конце строки <code>\n</code></li><li><code>.writerow()</code> пишет одну строку, <code>.writerows()</code> пишет список строк; <code>write_report()</code> и <code>import csv</code> положим в <code>seqtools.py</code></li></ul>
+<div class="quiz" data-id="l09-q2" data-slide="S16">
+<p class="quiz-q">Что напечатает программа?</p>
+<pre class="code">import csv
+lines = ['seq1,"GC, AT",17']
+for row in csv.reader(lines):
+    print(len(row))
+</pre><ul><li><code>1</code></li><li><code>2</code></li><li data-correct><code>3</code></li><li><code>4</code></li></ul>
+<p class="quiz-why">Вне кавычек две запятые, значит полей три: <code>'seq1'</code>, <code>'GC, AT'</code> и <code>'17'</code>. Вариант г (<code>4</code>) выбирают те, кто считает все запятые, как <code>split(",")</code>. Вариант б (<code>2</code>) выбирают те, кто думает, что кавычки объединяют поле с соседним. Вариант а (<code>1</code>) выбирают те, кто думает, что <code>csv.reader</code> без файла не разбирает строку.</p>
+</div>
+<div class="walk" data-slide="S17">
+<p class="task"><b>Задача 2.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">import csv
+lines = ["seq1\t17", "seq2\t13"]
+r = csv.reader(lines, delimiter="\t")
+total = 0
+for name, n in r:
+    total = total + int(n)
+print(total)</pre>
+<div class="anim" data-id="l09-task2" data-title="Разбор задачи 2">
+<div class="table-wrap"><table>
+<thead><tr><th><code>name</code></th><th><code>n</code></th><th><code>total</code></th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td></td><td></td><td><code>0</code></td></tr>
+<tr data-fx="in@2"><td><code>'seq1'</code></td><td><code>'17'</code></td><td><code>17</code></td></tr>
+<tr data-fx="in@3"><td><code>'seq2'</code></td><td><code>'13'</code></td><td><code>30</code></td></tr>
+</tbody>
+</table></div>
+<pre class="out" data-fx="in@4">30</pre>
+<p data-fx="in@4"><code>30</code>: каждая строка дает два поля-строки, <code>int()</code> превращает длину в число.</p>
+<p data-fx="in@4">Типичные неверные ответы: <code>1713</code> (не замечают <code>int()</code> и думают, что строки склеятся), <code>TypeError</code> (думают, что <code>0 + '17'</code>), <code>2</code> (считают строки).</p>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_2.py"><textarea>
+import csv
+lines = ["seq1\t17", "seq2\t13"]
+r = csv.reader(lines, delimiter="\t")
+total = 0
+for name, n in r:
+    total = total + int(n)
+print(total)
+</textarea></div>
+</div>
+</section>
+
+<section id="exceptions">
+<h2>Исключения: <code>try</code>, <code>except</code>, <code>finally</code>, <code>raise</code></h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Читать трассировку снизу: тип, сообщение, номер строки</li><li>Перехватывать конкретное исключение: <code>except FileNotFoundError:</code></li><li>Держать блок <code>try</code> коротким, код «без ошибки» ставить в <code>else</code></li><li>Освобождать ресурсы в <code>finally</code> или через <code>with</code></li><li>Бросать свою ошибку: <code>raise FastaError("...")</code></li><li>Избегать голого <code>except:</code></li></ol></aside>
+<p>Третий блок об ошибках во время работы программы: что Python делает при ошибке, как ее перехватить и как сообщить о своей.</p>
+<div class="ask" data-slide="S20">
+<p class="ask-q">Что сделает программа, если файла нет?</p>
+<p class="ask-hint">Подсказка: в имени опечатка, <code>sequence.fasta</code> вместо <code>sequences.fasta</code></p>
+<div class="ask-a"><p>Python не вернет пустую строку и не продолжит молча: <code>open()</code> бросит исключение <code>FileNotFoundError</code>, программа остановится и напечатает трассировку. Ниже видно, как читать трассировку и как перехватить ошибку, чтобы программа сама решила, что делать.</p></div>
+</div>
+<h3>Необработанное исключение</h3>
+<p>Синтаксическую ошибку Python находит до запуска, а эта ошибка возникла во время работы, на строке 2. Такую ошибку называют исключением. Python создал исключение <code>FileNotFoundError</code>, «файл не найден», и стал искать, кто его обработает. Никто не обработал, поэтому программа остановилась и напечатала трассировку. Читаем снизу: тип <code>FileNotFoundError</code> и сообщение с именем файла. Выше: файл программы и номер строки, <code>line 2</code>, и сама строка. «Готово» не напечаталось: после исключения следующие строки не выполняются.</p>
+<div class="runner" data-file="l09_21.py" data-error><textarea>
+name = "sequence.fasta"
+with open(name, encoding="utf-8") as f:
+    text = f.read()
+print("готово")
+</textarea></div>
+<ul><li><span class="term">исключение</span> (exception): сигнал об ошибке во время работы программы</li><li>если исключение никто не перехватил, программа останавливается и печатает трассировку</li><li>трассировку читают снизу: тип и сообщение, над ними строка с ошибкой</li></ul>
+<h3>Перехват: <code>try</code> и <code>except</code></h3>
+<p>Слово <code>try</code> значит «попробуй». Python выполняет блок <code>try</code>, и на строке с <code>open()</code> возникает исключение. Строка <code>text = f.read()</code> уже не выполняется: Python ищет <code>except</code> с подходящим типом. Тип совпал, выполняется блок <code>except</code>: сообщение и пустой текст. После этого программа идет дальше и печатает 0. Мы назвали тип <code>FileNotFoundError</code> явно. Другую ошибку этот <code>except</code> не перехватит, и это правильно: о ней мы хотим узнать.</p>
+<div class="runner" data-file="l09_22.py"><textarea>
+name = "sequence.fasta"
+try:
+    with open(name, encoding="utf-8") as f:
+        text = f.read()
+except FileNotFoundError:
+    print("нет файла:", name)
+    text = ""
+print(len(text))
+</textarea></div>
+<ul><li>при исключении в <code>try</code> остаток блока пропускается, выполняется подходящий <code>except</code></li><li>после <code>except</code> программа идет дальше: <code>print(len(text))</code> выполнилась</li></ul>
+<h3><code>else</code> и <code>finally</code></h3>
+<p>У <code>try</code> две необязательные ветви. <code>else</code> выполняется, только если исключения не было: для <code>"17"</code> печатается «число». <code>finally</code> выполняется всегда: и для <code>"17"</code>, и для <code>"17a"</code>. Почему не написать печать «число» прямо в <code>try</code>? Тогда <code>except ValueError</code> защищал бы и ее, и случайная ошибка в этой строке тоже попала бы в «не число». В <code>finally</code> обычно освобождают ресурс, например закрывают файл. Для файлов это за нас делает <code>with</code>: он закрывает файл даже при исключении внутри блока.</p>
+<div class="anim" data-slide="S23" data-title="else и finally">
+<pre class="code" data-lines="3:mark@1 7:mark@1 9:mark@1 7:plain@2 5:mark@2">for s in ["17", "17a"]:
+    try:
+        n = int(s)
+    except ValueError:
+        print("не число:", s)
+    else:
+        print("число:", n)
+    finally:
+        print("finally:", s)</pre>
+<pre class="code" data-lines="1-2:in@1 3-4:in@2">число: 17
+finally: 17
+не число: 17a
+finally: 17a</pre>
+<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Для <code>"17"</code> исключения нет: выполняются строки 3, 7 и 9, печатаются первые две строки вывода.</p>
+<p class="anim-cap" data-fx="in@2"><b>Шаг 2.</b> Для <code>"17a"</code> <code>int()</code> бросает <code>ValueError</code>: выполняются строки 3, 5 и 9, печатаются последние две строки.</p>
+</div>
+<p>Запустите пример и сравните вывод с разбором.</p>
+<div class="runner" data-file="l09_23.py"><textarea>
+for s in ["17", "17a"]:
+    try:
+        n = int(s)
+    except ValueError:
+        print("не число:", s)
+    else:
+        print("число:", n)
+    finally:
+        print("finally:", s)
+</textarea></div>
+<ul><li><code>else</code>: код для случая «ошибки не было»; исключения из блока <code>else</code> этот <code>except</code> не ловит</li><li><code>finally</code> выполняется всегда, даже после <code>return</code>, но исключение не останавливает</li></ul>
+<div class="quiz" data-id="l09-q3" data-slide="S26">
+<p class="quiz-q">Что напечатает программа?</p>
+<pre class="code">try:
+    n = int("12x")
+    print("A")
+except ValueError:
+    print("B")
+else:
+    print("C")
+finally:
+    print("D")
+</pre><ul><li><code>A</code>, <code>D</code></li><li><code>A</code>, <code>C</code>, <code>D</code></li><li><code>B</code>, <code>C</code>, <code>D</code></li><li data-correct><code>B</code>, <code>D</code></li></ul>
+<p class="quiz-why"><code>int("12x")</code> бросил <code>ValueError</code>: <code>print("A")</code> пропущен, выполнились <code>except</code> и <code>finally</code>, <code>else</code> нет. Вариант в (<code>B</code>, <code>C</code>, <code>D</code>) выбирают те, кто считает, что <code>else</code> идет после <code>except</code>. Вариант а (<code>A</code>, <code>D</code>) выбирают те, кто думает, что <code>try</code> доходит до конца. Вариант б выбирают те, кто не заметил ошибки в <code>"12x"</code>.</p>
+</div>
+<div class="walk" data-slide="S27">
+<p class="task"><b>Задача 3.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">def safe_int(s):
+    try:
+        return int(s)
+    except ValueError:
+        return -1
+    finally:
+        print("finally", s)
+print(safe_int("5") + safe_int("x"))</pre>
+<div class="anim" data-id="l09-task3" data-title="Разбор задачи 3">
+<div class="table-wrap"><table>
+<thead><tr><th>Вызов</th><th>Что происходит</th><th>Печать</th><th>Результат</th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td><code>safe_int("5")</code></td><td><code>return int("5")</code>, перед выходом <code>finally</code></td><td><code>finally 5</code></td><td><code>5</code></td></tr>
+<tr data-fx="in@2"><td><code>safe_int("x")</code></td><td><code>ValueError</code>, <code>return -1</code>, перед выходом <code>finally</code></td><td><code>finally x</code></td><td><code>-1</code></td></tr>
+<tr data-fx="in@3"><td>сложение</td><td><code>5 + (-1)</code></td><td><code>4</code></td><td></td></tr>
+</tbody>
+</table></div>
+<pre class="out" data-fx="in@4">finally 5
+finally x
+4</pre>
+<p data-fx="in@4"><code>finally 5</code>, <code>finally x</code>, <code>4</code>: <code>finally</code> выполняется перед выходом из функции, даже после <code>return</code>.</p>
+<p data-fx="in@4">Типичные неверные ответы: только <code>4</code> (думают, что после <code>return</code> ничего не выполняется), <code>finally 5</code> и <code>4</code> без <code>finally x</code>.</p>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_3.py"><textarea>
+def safe_int(s):
+    try:
+        return int(s)
+    except ValueError:
+        return -1
+    finally:
+        print("finally", s)
+print(safe_int("5") + safe_int("x"))
+</textarea></div>
+</div>
+<h3>Иерархия исключений</h3>
+<p>Исключения устроены как дерево. <code>FileNotFoundError</code> считается частным случаем <code>OSError</code>, ошибки операционной системы. <code>except</code> ловит указанное исключение и все, что ниже него: <code>except OSError:</code> поймает и «нет файла», и «нет прав». Голый <code>except:</code>, без имени исключения, ловит вообще все, даже Ctrl+C, и прячет опечатки в нашем коде.</p>
+<p>Дерево исключений, корень сверху:</p>
+<ul><li><code>BaseException</code><ul>
+<li><code>KeyboardInterrupt</code>, <code>SystemExit</code></li>
+<li><code>Exception</code><ul>
+<li><code>OSError</code><ul><li><code>FileNotFoundError</code>: нет файла</li><li><code>PermissionError</code>: нет прав</li></ul></li>
+<li><code>ValueError</code><ul><li><code>UnicodeDecodeError</code> (через <code>UnicodeError</code>)</li><li><code>FastaError</code>: наше исключение, создадим ниже</li></ul></li>
+<li><code>LookupError</code><ul><li><code>KeyError</code></li></ul></li>
+</ul></li></ul></li></ul>
+<ul><li><code>except OSError:</code> ловит и <code>FileNotFoundError</code>, и <code>PermissionError</code></li><li>голый <code>except:</code> ловит все, даже <code>KeyboardInterrupt</code> (Ctrl+C): так писать нельзя</li></ul>
+<h3><code>raise</code> и свое исключение</h3>
+<p>Исключения бросает не только Python, их можно бросать самим. Функция <code>check_header()</code> проверяет, что строка начинается с <code>&gt;</code>. Если нет, оператор <code>raise</code> бросает исключение, и функция дальше не выполняется. Чтобы отличать ошибки в FASTA от прочих, заводим свое исключение. Первые две строки составляют шаблон: слово <code>class</code> задает новый вид объектов, подробно классы будут во втором семестре. В скобках <code>ValueError</code>: наша ошибка считается его разновидностью, «неверным значением». Сообщение собираем f-строкой, как в лекции 2.</p>
+<div class="runner" data-file="l09_27.py"><textarea>
+class FastaError(ValueError):
+    pass
+def check_header(line):
+    if not line.startswith("&gt;"):
+        raise FastaError(f"нет '&gt;': {line}")
+    return line[1:]
+print(check_header("&gt;seq1"))
+try:
+    check_header("ATGC")
+except FastaError as e:
+    print("ошибка:", e)
+</textarea></div>
+<ul><li>строки 1–2: шаблон своей ошибки; в скобках <code>ValueError</code>; <code>pass</code> значит «больше ничего»</li><li><code>raise</code> бросает исключение, и функция сразу прекращает работу</li><li><code>as e</code> дает доступ к исключению: <code>print(e)</code> печатает сообщение</li></ul>
+<div class="walk" data-slide="S55">
+<p class="task"><b>Задача 4.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">class FastaError(ValueError):
+    pass
+for s in ["&gt;a", "ATGC"]:
+    try:
+        if not s.startswith("&gt;"):
+            raise FastaError(s)
+        print("ok", s)
+    except ValueError as e:
+        print("ValueError", e)</pre>
+<div class="anim" data-id="l09-task4" data-title="Разбор задачи 4">
+<div class="table-wrap"><table>
+<thead><tr><th><code>s</code></th><th>Что происходит</th><th>Печать</th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td><code>"&gt;a"</code></td><td>начинается с <code>&gt;</code>, <code>raise</code> не выполняется</td><td><code>ok &gt;a</code></td></tr>
+<tr data-fx="in@2"><td><code>"ATGC"</code></td><td><code>raise FastaError(s)</code>, <code>print("ok", s)</code> пропущен; <code>except ValueError</code> ловит <code>FastaError</code></td><td><code>ValueError ATGC</code></td></tr>
+</tbody>
+</table></div>
+<pre class="out" data-fx="in@3">ok &gt;a
+ValueError ATGC</pre>
+<p data-fx="in@3"><code>ok &gt;a</code>, затем <code>ValueError ATGC</code>: <code>except ValueError</code> ловит и <code>FastaError</code>, потому что в скобках у нее стоит <code>ValueError</code>.</p>
+<p data-fx="in@3">Типичные неверные ответы: <code>ok &gt;a</code> и трассировка <code>FastaError</code> (думают, что <code>except ValueError</code> не ловит свое исключение), <code>ok &gt;a</code>, <code>ok ATGC</code> (не замечают <code>raise</code>), <code>ValueError FastaError</code> (думают, что <code>print(e)</code> печатает тип).</p>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_4.py"><textarea>
+class FastaError(ValueError):
+    pass
+for s in ["&gt;a", "ATGC"]:
+    try:
+        if not s.startswith("&gt;"):
+            raise FastaError(s)
+        print("ok", s)
+    except ValueError as e:
+        print("ValueError", e)
+</textarea></div>
+</div>
+</section>
+
+<section id="debugging">
+<h2>Отладка и журналирование</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Читать трассировку снизу вверх: что, где, кто вызвал</li><li>Печатать строки при отладке через <code>repr()</code></li><li>Останавливать программу <code>breakpoint()</code>: команды <code>p</code>, <code>n</code>, <code>s</code>, <code>c</code>, <code>q</code></li><li>Настраивать журнал один раз, до первого сообщения: <code>logging.basicConfig(level=..., filename=..., encoding="utf-8")</code></li><li>Писать в журнал <code>logger.info()</code>, <code>logger.warning()</code>, <code>logger.error()</code></li></ol></aside>
+<p>Четвертый блок о том, как искать ошибки: по трассировке, по точному виду строки, отладчиком, и как программа сама рассказывает о своей работе через журнал.</p>
+<div class="ask" data-slide="S30">
+<p class="ask-q">Программа не упала, а GC-состав неверный. Где искать ошибку?</p>
+<div class="ask-a"><p>Трассировки нет, поэтому место ошибки ищут сами. Начинают с данных: как на самом деле выглядят строки, которые прочитала программа (<code>repr()</code>). Затем проходят программу по шагам отладчиком, а журнал рассказывает, что программа делала. Тесты проверяют функции на маленьких примерах, где ответ известен заранее.</p></div>
+</div>
+<h3>Трассировка: цепочка вызовов</h3>
+<p>Программа из двух функций: <code>main()</code> передает имя файла в <code>read_text()</code>, а та открывает файл. Файла <code>seqs.fasta</code> в папке нет. Запустим и посмотрим, что напечатает Python.</p>
+<div class="runner" data-file="l09_32.py" data-error><textarea>
+def read_text(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+def main():
+    text = read_text("seqs.fasta")
+    print(len(text))
+
+main()
+</textarea></div>
+<p>Слова «most recent call last» значат «последний вызов внизу». Поэтому читаем снизу вверх. Внизу что случилось: файла <code>seqs.fasta</code> нет. Над этим где: строка 2, функция <code>read_text()</code>, вызов <code>open()</code>. Еще выше кто вызвал: <code>main()</code> на строке 6, а ее вызвала сама программа на строке 9. Ошибка возникла в <code>read_text()</code>, но исправлять нужно <code>main()</code>: именно там записано неверное имя файла.</p>
+<div class="anim" data-slide="S58" data-title="Как читать трассировку">
+<pre class="code" data-lines="10:mark@1 10:plain@2 7-8:mark@2 7-8:plain@3 5-6:mark@3">Traceback (most recent call last):
+  File "/home/vasilisa/fasta/analyze.py", line 9, in &lt;module&gt;
+    main()
+    ~~~~^^
+  File "/home/vasilisa/fasta/analyze.py", line 6, in main
+    text = read_text("seqs.fasta")
+  File "/home/vasilisa/fasta/analyze.py", line 2, in read_text
+    with open(path, encoding="utf-8") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'seqs.fasta'</pre>
+<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Внизу что случилось: файла <code>seqs.fasta</code> нет.</p>
+<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Над этим где: строка 2, функция <code>read_text()</code>, вызов <code>open()</code>.</p>
+<p class="anim-cap" data-fx="in@3"><b>Шаг 3.</b> Еще выше кто вызвал: <code>main()</code> на строке 6 передала неверное имя файла. Исправлять нужно здесь.</p>
+</div>
+<ul><li>читаем снизу: что случилось, затем где, затем кто вызвал</li><li>ошибку часто исправляют не там, где она возникла: имя файла задает <code>main()</code></li></ul>
+<h3><code>print()</code> vs <code>repr()</code></h3>
+<p>Функция <code>is_valid_dna()</code> из лекции 7 говорит <code>False</code> для строки, которая на экране выглядит как ACGT. <code>print()</code> не помогает: пробел в конце не виден, <code>\n</code> дает просто пустую строку. Функция <code>repr()</code> показывает строку так, как ее пишут в коде: в кавычках, с пробелом и <code>\n</code>. Теперь причина видна, и <code>.strip()</code> ее устраняет. При отладке строк из файла печатайте <code>repr()</code>.</p>
+<div class="runner" data-file="l09_34.py"><textarea>
+# в браузере нет папки с файлами: создаем seqtools.py
+import sys
+sys.path.insert(0, ".")
+with open("seqtools.py", "w", encoding="utf-8") as f:
+    f.write(r"""
+import csv
+
+
+class FastaError(ValueError):
+    pass
+
+
+def is_valid_dna(seq):
+    for base in seq:
+        if base not in "ACGT":
+            return False
+    return True
+
+
+def gc_content(seq):
+    gc = 0
+    for base in seq.upper():
+        if base in "GC":
+            gc = gc + 1
+    return gc / len(seq)
+
+
+def write_report(rows, path):
+    with open(path, "w", newline="",
+              encoding="utf-8") as f:
+        w = csv.writer(f, delimiter="\t",
+                       lineterminator="\n")
+        w.writerow(["id", "length", "gc"])
+        w.writerows(rows)
+
+
+def read_fasta(path):
+    records = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("&gt;"):
+                records.append([line[1:], ""])
+            elif not records:
+                raise FastaError("нет '&gt;' в начале")
+            else:
+                records[-1][1] += line.upper()
+    return records
+""")
+# --- программа ---
+
+from seqtools import is_valid_dna
+line = "ACGT \n"
+print(line)
+print(is_valid_dna(line))
+print(repr(line))
+print(is_valid_dna(line.strip()))
+</textarea></div>
+<ul><li><code>repr()</code> показывает строку с кавычками, пробелами и <code>\n</code></li><li>в отладочной печати строк из файла лучше <code>print(repr(line))</code></li></ul>
+<h3>Отладчик <code>pdb</code>: программа по шагам</h3>
+<p>Функция считает буквы G и C, но для <code>"Gc"</code> печатает 1, а не 2. Ставим в цикл <code>breakpoint()</code>: программа остановится, и мы окажемся в отладчике <code>pdb</code>. Команда <code>p</code> печатает значение: первая буква <code>'G'</code>, счет 0. Команда <code>n</code> выполняет одну строку. Команда <code>c</code> продолжает работу до следующей остановки, то есть до второй буквы. Печатаем <code>base</code>: это строчная <code>'c'</code>, и проверка <code>base in "GC"</code> дает <code>False</code>. Ошибка найдена: в функции нет <code>.upper()</code>, как было в <code>gc_content()</code> лекции 7.</p>
+<div class="anim" data-slide="S33" data-title="Отладчик pdb: программа по шагам">
+<pre class="code" data-lines="4:mark@1 4:plain@2 5:mark@2 5:plain@3 4:mark@3 4:plain@4 5:bad@4">def gc_count(seq):
+    gc = 0
+    for base in seq:
+        breakpoint()
+        if base in "GC":
+            gc = gc + 1
+    return gc
+
+print(gc_count("Gc"))</pre>
+<pre class="code" data-lines="1-3:in@1 4-5:in@2 6-9:in@3 10-11:in@4 12-13:in@5">&gt; analyze.py(4)gc_count()
+(Pdb) p base, gc
+('G', 0)
+(Pdb) n
+&gt; analyze.py(5)gc_count()
+(Pdb) c
+&gt; analyze.py(4)gc_count()
+(Pdb) p base
+'c'
+(Pdb) p base in "GC"
+False
+(Pdb) c
+1</pre>
+<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> Программа остановилась на строке 4: <code>p base, gc</code> показывает первую букву <code>'G'</code> и счет 0.</p>
+<p class="anim-cap" data-fx="in@2 out@3"><b>Шаг 2.</b> Команда <code>n</code> выполняет строку 4 и останавливается на строке 5.</p>
+<p class="anim-cap" data-fx="in@3 out@4"><b>Шаг 3.</b> Команда <code>c</code> продолжает до следующей остановки: снова строка 4, вторая буква <code>'c'</code>.</p>
+<p class="anim-cap" data-fx="in@4 out@5"><b>Шаг 4.</b> <code>p base in "GC"</code> дает <code>False</code>: строчная <code>'c'</code> не проходит проверку на строке 5.</p>
+<p class="anim-cap" data-fx="in@5"><b>Шаг 5.</b> Команда <code>c</code> доводит программу до конца: она печатает <code>1</code> вместо 2.</p>
+</div>
+<ul><li><code>p</code> печатает значение, <code>n</code> выполняет строку, <code>s</code> входит в функцию, <code>c</code> продолжает, <code>q</code> выходит</li><li><span class="term">отладчик</span> (debugger) останавливает программу и показывает переменные в момент остановки</li></ul>
+<h3>Журнал: модуль <code>logging</code></h3>
+<p><code>print()</code> печатает результат для пользователя. Журнал рассказывает, что делала программа: сколько записей прочитала, что пропустила. У каждого сообщения журнала есть уровень, от отладочного <code>DEBUG</code> до критического <code>CRITICAL</code>. <code>basicConfig()</code> настраивает журнал один раз, до первого сообщения журнала: порог <code>INFO</code> и вид строки. Сообщение <code>DEBUG</code> ниже порога и не вывелось. Поднимем порог до <code>WARNING</code>, и останутся только предупреждения и ошибки, а код менять не придется.</p>
+<div class="runner" data-file="l09_36.py"><textarea>
+import logging
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO,
+                    format="%(levelname)s %(message)s")
+logger.debug("строка 1: &gt;seq1")
+logger.info("прочитано записей: 3")
+logger.warning("seq2: пустая")
+logger.error("seq4: символ X")
+</textarea></div>
+<ul><li>уровни по возрастанию: <code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code>, <code>ERROR</code>, <code>CRITICAL</code>; без <code>level</code> порог <code>WARNING</code></li><li><code>format</code>: вид строки, <code>%(levelname)s</code> уровень, <code>%(message)s</code> текст</li><li><code>__name__</code>: имя модуля, у запускаемого файла <code>"__main__"</code></li><li><code>filename="run.log", encoding="utf-8"</code> пишет журнал в файл</li></ul>
+<div class="quiz" data-id="l09-q4" data-slide="S35">
+<p class="quiz-q">Сколько строк напечатает журнал?</p>
+<pre class="code">import logging
+logger = logging.getLogger(__name__)
+logging.basicConfig()
+logger.info("a")
+logger.warning("b")
+logger.error("c")
+logger.debug("d")
+</pre><ul><li><code>0</code></li><li><code>1</code></li><li data-correct><code>2</code></li><li><code>4</code></li></ul>
+<p class="quiz-why">Порог по умолчанию <code>WARNING</code>: выводятся сообщения <code>b</code> и <code>c</code>, а <code>info</code> и <code>debug</code> ниже порога. Вариант г (<code>4</code>) выбирают те, кто думает, что журнал печатает все. Вариант а (<code>0</code>) выбирают те, кто думает, что без <code>level</code> журнал выключен. Вариант б (<code>1</code>) выбирают те, кто думает, что выводится только <code>ERROR</code>.</p>
+</div>
+<div class="walk" data-slide="S36">
+<p class="task"><b>Задача 5.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">lines = ["&gt;s1\n", "AC GT\n", "\n", "tt\n"]
+seq = ""
+for line in lines[1:]:
+    seq = seq + line.strip()
+print(repr(seq), len(seq))</pre>
+<div class="anim" data-id="l09-task5" data-title="Разбор задачи 5">
+<div class="table-wrap"><table>
+<thead><tr><th><code>line</code></th><th><code>line.strip()</code></th><th><code>seq</code></th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td><code>'AC GT\n'</code></td><td><code>'AC GT'</code></td><td><code>'AC GT'</code></td></tr>
+<tr data-fx="in@2"><td><code>'\n'</code></td><td><code>''</code></td><td><code>'AC GT'</code></td></tr>
+<tr data-fx="in@3"><td><code>'tt\n'</code></td><td><code>'tt'</code></td><td><code>'AC GTtt'</code></td></tr>
+</tbody>
+</table></div>
+<pre class="out" data-fx="in@4">'AC GTtt' 7</pre>
+<p data-fx="in@4"><code>'AC GTtt' 7</code>: <code>.strip()</code> чистит только края строки, пробел внутри остается, и <code>is_valid_dna()</code> такую строку не пропустит.</p>
+<p data-fx="in@4">Типичные неверные ответы: <code>'ACGTtt' 6</code> (думают, что <code>.strip()</code> убирает все пробелы), <code>'AC GT\n\ntt\n' 10</code> (думают, что <code>.strip()</code> убирает только пробелы, а <code>\n</code> оставляет), <code>8</code> (считают <code>\n</code>).</p>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_5.py"><textarea>
+lines = ["&gt;s1\n", "AC GT\n", "\n", "tt\n"]
+seq = ""
+for line in lines[1:]:
+    seq = seq + line.strip()
+print(repr(seq), len(seq))
+</textarea></div>
+</div>
+</section>
+
+<section id="program">
+<h2>Проверка входа: программа целиком</h2>
+<aside class="note"><p><b>В этом разделе вы научитесь:</b></p><ol><li>Проверять вход до анализа: формат файла в <code>read_fasta()</code>, каждую запись в <code>main()</code></li><li>Открывать файл в <code>try</code> (EAFP), а не проверять заранее (LBYL)</li><li>Бросать <code>FastaError</code> из <code>read_fasta()</code>, ловить в <code>main()</code></li><li>Завершать программу при плохом файле: <code>logger.error()</code>, затем <code>sys.exit("ошибка: ...")</code></li><li>Пропускать плохую запись с <code>logger.warning()</code></li><li>Проверять функции тестами: <code>assert</code>, <code>pytest.raises</code></li></ol></aside>
+<p>Последний блок собирает все вместе. Вопрос блока: где программа проверяет входной файл и что она делает с плохими данными? В конце проверим ее тестами.</p>
+<h3>Путь данных в программе</h3>
+<p>Вот программа, которую мы соберем. Вход проверяется дважды, и обе проверки стоят до анализа. Первая линия: файл должен прочитаться и быть похожим на FASTA. Если нет, <code>open()</code> или <code>read_fasta()</code> бросает исключение, <code>main()</code> его ловит, записывает причину в журнал и останавливает программу: продолжать не с чем. Вторая линия: каждая запись. Пустую запись или запись с лишними символами <code>main()</code> пропускает с предупреждением в том же журнале, а остальные анализирует. Справа от второй линии данные чистые: <code>gc_content()</code> из лекции 7 мы не меняем. Стив Макконнелл называет такую границу баррикадой. Файл при этом читаем сразу в <code>try</code>: это стиль EAFP, «проще попросить прощения, чем разрешения». Стиль LBYL, «посмотри, прежде чем прыгать», сначала проверяет, есть ли файл. Но между проверкой и <code>open()</code> файл могут удалить, а то, что файл есть, ничего не говорит о его содержимом.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Шаг программы</th><th>Что проверяется</th><th>Если плохо</th><th>Запись в <code>run.log</code></th></tr></thead>
+<tbody>
+<tr><td><code>read_fasta("sequences.fasta")</code></td><td>линия 1: файл читается и похож на FASTA</td><td>стоп: сообщение в <code>sys.stderr</code>, код 1</td><td><code>ERROR</code></td></tr>
+<tr><td>цикл по записям в <code>main()</code></td><td>линия 2: запись не пустая, в ней только <code>ACGT</code></td><td>запись пропущена</td><td><code>WARNING</code></td></tr>
+<tr><td><code>gc_content()</code>, <code>write_report()</code></td><td>данные уже чистые</td><td></td><td>итог в <code>report.tsv</code></td></tr>
+</tbody>
+</table></div>
+<ul><li>EAFP: сразу <code>try</code>; LBYL: сначала проверить, есть ли файл</li></ul>
+<h3><code>read_fasta()</code>: чтение с проверкой</h3>
+<p>По формату NCBI строка-определение начинается с <code>&gt;</code>, а последовательность идет на следующих строках, и строк может быть несколько. Функция так и читает. Встретили <code>&gt;</code>: начинаем новую запись с пустой последовательностью. Встретили обычную строку: приписываем ее к последней записи, сразу заглавными буквами. Если обычная строка пришла, а записей еще нет, файл не начинается с <code>&gt;</code>, и функция бросает <code>FastaError</code>. <code>FileNotFoundError</code> функция не ловит: это дело <code>main()</code>.</p>
+<pre class="code">def read_fasta(path):
+    records = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("&gt;"):
+                records.append([line[1:], ""])
+            elif not records:
+                raise FastaError("нет '&gt;' в начале")
+            else:
+                records[-1][1] += line.upper()
+    return records</pre>
+<ul><li>запись хранится списком <code>[имя, последовательность]</code>: последовательность растет по строкам</li><li><code>read_fasta()</code> и <code>FastaError</code> дописываем в <code>seqtools.py</code> лекции 7</li></ul>
+<h3><code>main()</code>: ошибки на входе</h3>
+<p>Это начало программы <code>analyze.py</code>. Импорт в скобках можно разбить на две строки. Внутри <code>main()</code> в блоке <code>try</code> только одна строка: чтение. Одним <code>except</code> ловим все, что может помешать прочитать файл: <code>OSError</code>, то есть нет файла или нет прав, <code>UnicodeDecodeError</code>, если файл не в UTF-8, и наш плохой формат <code>FastaError</code>. Сначала записываем причину в журнал уровнем <code>ERROR</code>: кто откроет журнал после неудачного запуска, увидит, что случилось. Затем <code>sys.exit()</code> с текстом: Python печатает этот текст не в обычный вывод, а в поток ошибок <code>sys.stderr</code>, и завершает программу с кодом 1. Ноль значит «все хорошо», ненулевой код значит «ошибка», и другие программы и скрипты это видят.</p>
+<pre class="code">import logging
+import sys
+from seqtools import (FastaError, read_fasta,
+    write_report, is_valid_dna, gc_content)
+logger = logging.getLogger(__name__)
+def main(path):
+    try:
+        records = read_fasta(path)
+    except (OSError, UnicodeDecodeError,
+            FastaError) as e:
+        logger.error(f"{path}: {e}")
+        sys.exit(f"ошибка: {e}")</pre>
+<ul><li><code>except (A, B, C)</code> ловит любое из трех; <code>OSError</code>: «нет файла» и «нет прав»</li><li><code>logger.error()</code> записывает причину в журнал</li><li><code>sys.exit("текст")</code> печатает текст в <code>sys.stderr</code> и выходит с <span class="term">кодом завершения</span> 1: 0 значит успех, не 0 ошибку</li></ul>
+<h3><code>main()</code>: отчет и журнал</h3>
+<p>Дальше <code>main()</code> идет по записям. Пустая запись или запись с недопустимым символом не мешает анализировать остальные. Поэтому здесь мы не завершаемся, а пропускаем ее и пишем предупреждение в журнал. Хорошие записи превращаются в строки отчета: имя, длина, GC-состав. Функция <code>round(x, 2)</code> округляет GC-состав до двух знаков после точки. Функции <code>is_valid_dna()</code> и <code>gc_content()</code> взяты из лекции 7 без изменений. Отчет тоже может не записаться: нет прав на запись в папку, или на месте файла <code>report.tsv</code> стоит папка с тем же именем. Эту ошибку ловим так же, как ошибку чтения: запись в журнал, сообщение и код 1; блок <code>try</code> снова короткий.</p>
+<pre class="code">    rows = []
+    for name, seq in records:
+        if seq and is_valid_dna(seq):
+            gc = round(gc_content(seq), 2)
+            rows.append([name, len(seq), gc])
+        else:
+            logger.warning(f"{name}: пропущена")
+    try:
+        write_report(rows, "report.tsv")
+    except OSError as e:
+        logger.error(f"report.tsv: {e}")
+        sys.exit(f"ошибка: {e}")
+    logger.info(f"в отчете записей: {len(rows)}")</pre>
+<ul><li>плохая запись не останавливает программу: она пропущена, и это записано в журнал</li><li><code>write_report()</code> из блока 2; отчет может не записаться: нет прав на запись, или на месте файла папка</li></ul>
+<h3>Результат работы программы</h3>
+<p>Последние строки стоят под условием <code>if __name__ == "__main__":</code>. У запускаемого файла <code>__name__</code> равно <code>"__main__"</code>, поэтому при запуске <code>analyze.py</code> журнал настроится и <code>main()</code> вызовется, а при импорте из теста нет. Журнал пишем в <code>run.log</code> в UTF-8: сообщения русские. На файле с двумя плохими записями, <code>seq4</code> с буквой X и пустой <code>seq5</code>, отчет содержит три хорошие записи, а журнал говорит, что две пропущены. Если входного файла нет, нового отчета нет, в потоке ошибок одна понятная строка вместо трассировки, а в журнале строка <code>ERROR</code>.</p>
+<pre class="code">if __name__ == "__main__":
+    logging.basicConfig(filename="run.log",
+                        encoding="utf-8",
+                        level=logging.INFO)
+    main("sequences.fasta")</pre>
+<p>В <code>sequences.fasta</code> добавлены <code>&gt;seq4</code> с <code>ATGXC</code> и пустая <code>&gt;seq5</code>.</p>
+<p>Файл <code>report.tsv</code>:</p>
+<pre class="code">id	length	gc
+seq1	17	0.53
+seq2	13	0.38
+seq3	14	0.57</pre>
+<p>Файл <code>run.log</code>:</p>
+<pre class="code">WARNING:__main__:seq4: пропущена
+WARNING:__main__:seq5: пропущена
+INFO:__main__:в отчете записей: 3</pre>
+<p>Запуск <code>main("nofile.fasta")</code>: код завершения 1, нового отчета нет, в <code>run.log</code> строка <code>ERROR</code>, а в <code>sys.stderr</code> одна строка:</p>
+<pre class="code">ошибка: [Errno 2] No such file or directory: 'nofile.fasta'</pre>
+<div class="quiz" data-id="l09-q5" data-slide="S48">
+<p class="quiz-q">Ситуация: в <code>sequences.fasta</code> первая строка <code>ATGC</code> вместо <code>&gt;seq1</code>. Что сделает <code>analyze.py</code>?</p>
+<ul><li data-correct>сообщение в <code>sys.stderr</code>, код 1</li><li><code>report.tsv</code> без первой записи</li><li>трассировка <code>FastaError</code></li><li>пустой <code>report.tsv</code></li></ul>
+<p class="quiz-why"><code>read_fasta()</code> бросает <code>FastaError</code> на первой строке, <code>main()</code> ловит ее, а <code>sys.exit()</code> печатает сообщение и завершает программу с кодом 1. Вариант б выбирают те, кто путает две реакции: пропускается плохая запись, а не плохой формат файла. Вариант в выбирают те, кто забыл, что <code>main()</code> ловит <code>FastaError</code>. Вариант г выбирают те, кто думает, что отчет пишется в любом случае.</p>
+</div>
+<div class="walk" data-slide="S49">
+<p class="task"><b>Задача 6.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">from seqtools import read_fasta
+with open("t.fasta", "w", encoding="utf-8") as f:
+    f.write("&gt;a\nac\n\n&gt;b\n")
+print(read_fasta("t.fasta"))</pre>
+<div class="anim" data-id="l09-task6" data-title="Разбор задачи 6">
+<div class="table-wrap"><table>
+<thead><tr><th><code>line</code></th><th>Ветка</th><th><code>records</code></th></tr></thead>
+<tbody>
+<tr data-fx="in@1"><td><code>'&gt;a'</code></td><td>заголовок</td><td><code>[['a', '']]</code></td></tr>
+<tr data-fx="in@2"><td><code>'ac'</code></td><td>приписать <code>.upper()</code></td><td><code>[['a', 'AC']]</code></td></tr>
+<tr data-fx="in@3"><td><code>''</code></td><td>приписать <code>''</code></td><td><code>[['a', 'AC']]</code></td></tr>
+<tr data-fx="in@4"><td><code>'&gt;b'</code></td><td>заголовок</td><td><code>[['a', 'AC'], ['b', '']]</code></td></tr>
+</tbody>
+</table></div>
+<pre class="out" data-fx="in@5">[['a', 'AC'], ['b', '']]</pre>
+<p data-fx="in@5"><code>[['a', 'AC'], ['b', '']]</code>: пустая строка ничего не меняет, запись <code>b</code> без последовательности; ее отсеет <code>if seq</code> в <code>main()</code>.</p>
+<p data-fx="in@5">Типичные неверные ответы: <code>'ac'</code> строчными (забыли <code>.upper()</code>), <code>FastaError</code> (думают, что пустая строка или пустая запись означают ошибку формата), запись <code>b</code> пропущена.</p>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_6.py"><textarea>
+# в браузере нет папки с файлами: создаем seqtools.py
+import sys
+sys.path.insert(0, ".")
+with open("seqtools.py", "w", encoding="utf-8") as f:
+    f.write(r"""
+import csv
+
+
+class FastaError(ValueError):
+    pass
+
+
+def is_valid_dna(seq):
+    for base in seq:
+        if base not in "ACGT":
+            return False
+    return True
+
+
+def gc_content(seq):
+    gc = 0
+    for base in seq.upper():
+        if base in "GC":
+            gc = gc + 1
+    return gc / len(seq)
+
+
+def write_report(rows, path):
+    with open(path, "w", newline="",
+              encoding="utf-8") as f:
+        w = csv.writer(f, delimiter="\t",
+                       lineterminator="\n")
+        w.writerow(["id", "length", "gc"])
+        w.writerows(rows)
+
+
+def read_fasta(path):
+    records = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("&gt;"):
+                records.append([line[1:], ""])
+            elif not records:
+                raise FastaError("нет '&gt;' в начале")
+            else:
+                records[-1][1] += line.upper()
+    return records
+""")
+# --- программа ---
+
+from seqtools import read_fasta
+with open("t.fasta", "w", encoding="utf-8") as f:
+    f.write("&gt;a\nac\n\n&gt;b\n")
+print(read_fasta("t.fasta"))
+</textarea></div>
+</div>
+<p>Мы проверяли функции, глядя на вывод. Тест делает это сам. Файл <code>test_seqtools.py</code> содержит две функции, их имена начинаются с <code>test_</code>. Первая записывает маленький FASTA-файл во временную папку и сравнивает результат <code>read_fasta()</code> с ожидаемым: строка с <code>assert</code> проверяет условие, и если оно ложно, тест не пройден. Вторая проверяет плохой файл: последовательность стоит до первого <code>&gt;</code>, и мы ждем <code>FastaError</code>. Это проверяет <code>with pytest.raises(FastaError):</code>, еще один пример <code>with</code>, не связанный с файлами.</p>
+<div class="anim" data-slide="S46" data-title="Тесты для read_fasta()">
+<pre class="code" data-lines="3-7:mark@1 3-7:plain@2 9-13:mark@2">import pytest
+from seqtools import read_fasta, FastaError
+def test_two_records(tmp_path):
+    p = tmp_path / "ok.fasta"
+    p.write_text("&gt;a\nAC\ngt\n&gt;b\nTT\n",
+                 encoding="utf-8")
+    assert read_fasta(p) == [["a", "ACGT"], ["b", "TT"]]
+
+def test_no_header(tmp_path):
+    p = tmp_path / "bad.fasta"
+    p.write_text("ACGT\n&gt;a\nAC\n", encoding="utf-8")
+    with pytest.raises(FastaError):
+        read_fasta(p)</pre>
+<p class="anim-cap" data-fx="in@1 out@2"><b>Шаг 1.</b> <code>test_two_records</code>: хороший файл из двух записей, <code>assert</code> сравнивает результат с ожидаемым.</p>
+<p class="anim-cap" data-fx="in@2"><b>Шаг 2.</b> <code>test_no_header</code>: последовательность до первого <code>&gt;</code>, тест ждет <code>FastaError</code>.</p>
+</div>
+<h3>Тесты для <code>read_fasta()</code></h3>
+<p>Команда <code>python -m pytest</code> находит такие функции и запускает их; ключ <code>-q</code> просит короткий вывод: две точки значат «оба теста пройдены».</p>
+<pre class="code">$ python -m pytest -q test_seqtools.py
+..                                   [100%]
+2 passed in 0.01s</pre>
+<ul><li><code>pytest</code> вызывает функции <code>test_...</code> и дает им временную папку <code>tmp_path</code>; <code>/</code> строит путь к файлу в ней, <code>.write_text()</code> пишет строку</li><li><code>assert</code>: ложное условие проваливает тест; <code>-q</code>: короткий вывод, точка: тест пройден</li><li><code>pytest.raises(FastaError)</code>: тест пройден, только если блок бросил <code>FastaError</code></li></ul>
+<div class="quiz" data-id="l09-q6" data-slide="S47">
+<p class="quiz-q">Ситуация: в <code>read_fasta()</code> строку с <code>raise FastaError(...)</code> заменили на <code>continue</code>, и строки до первого <code>&gt;</code> теперь пропускаются. Тесты прежние: <code>test_two_records</code> читает хороший файл, <code>test_no_header</code> ждет <code>FastaError</code> от файла с <code>ACGT</code> до первого <code>&gt;</code>. Что будет в первой строке вывода <code>pytest -q</code>?</p>
+<ul><li><code>..</code></li><li data-correct><code>.F</code></li><li><code>F.</code></li><li><code>FF</code></li></ul>
+<p class="quiz-why"><code>test_two_records</code> проходит (точка), а в <code>test_no_header</code> исключения нет: <code>pytest</code> пишет <code>DID NOT RAISE FastaError</code> и ставит <code>F</code>. Вариант а (<code>..</code>) выбирают те, кто думает, что тест проверяет только, что функция отработала без ошибки. Вариант в (<code>F.</code>) выбирают те, кто путает, какой тест сломался: «функцию поменяли, значит, сломался первый». Вариант г (<code>FF</code>) выбирают те, кто думает, что любое изменение функции проваливает все ее тесты.</p>
+</div>
+</section>
+
+<section id="summary">
+<h2>Итоги лекции</h2>
+<p>Подведем итог. Мы начали с вопроса, как прочитать FASTA-файл и не сломаться на плохих данных. Файл открываем с <code>with</code> и кодировкой, таблицы пишем модулем <code>csv</code>. Вход проверяем до анализа: формат файла и каждую запись, а об ошибке формата сообщаем своим исключением. Ловим только то, что умеем обработать, и там, где знаем, что делать: плохой файл останавливает программу с понятным сообщением, плохая запись пропускается, и в обоих случаях причина остается в журнале. Самые неприятные ошибки тихие, и для них есть <code>repr()</code>, отладчик и тесты. В настоящей работе FASTA обычно читают готовой библиотекой Biopython, но теперь вы знаете, что она делает внутри.</p>
+<ul><li>Файлы: <code>with</code> и <code>encoding="utf-8"</code>; таблицы: <code>csv</code>.</li><li>Вход проверяют до анализа; ошибка формата: <code>raise FastaError</code>.</li><li>Ловят конкретное исключение, где знают, что делать.</li><li>Плохой файл: стоп, код 1; плохая запись: пропуск; причина в журнале.</li><li>Тихие ошибки ищут через <code>repr()</code>, <code>pdb</code> и тесты.</li></ul>
+</section>
+
+<section id="self-check">
+<h2>Задачи для самопроверки</h2>
+<p>Задачи потруднее из резерва презентации. Каждая проверяет прием лекции в непривычной ситуации: ответьте сами, затем откройте разбор.</p>
+<div class="walk" data-slide="S52">
+<p class="task"><b>Задача 7.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">with open("ids.txt", "w", encoding="utf-8") as f:
+    f.write("a\nb\n")
+with open("ids.txt", encoding="utf-8") as f:
+    print(len(f.read()))
+    print(repr(f.readline()))</pre>
+<div class="anim" data-id="l09-task7" data-title="Разбор задачи 7">
+<p data-fx="in@1">В файле <code>a</code>, <code>\n</code>, <code>b</code>, <code>\n</code>: четыре символа.</p>
+<p data-fx="in@2"><code>read()</code> прочитал все до конца, и место чтения теперь в конце файла.</p>
+<p data-fx="in@3"><code>readline()</code> в конце файла возвращает пустую строку.</p>
+<pre class="out" data-fx="in@4">4
+''</pre>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_7.py"><textarea>
+with open("ids.txt", "w", encoding="utf-8") as f:
+    f.write("a\nb\n")
+with open("ids.txt", encoding="utf-8") as f:
+    print(len(f.read()))
+    print(repr(f.readline()))
+</textarea></div>
+</div>
+<div class="walk" data-slide="S53">
+<p class="task"><b>Задача 8.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<p><code>sys.stdout</code>: обычный вывод программы, как <code>sys.stderr</code> для ошибок.</p>
+<pre class="code">import csv
+import sys
+w = csv.writer(sys.stdout)
+w.writerow(["seq1", "GC, AT", 17])</pre>
+<div class="anim" data-id="l09-task8" data-title="Разбор задачи 8">
+<p data-fx="in@1">Писатель <code>csv</code> пишет не в файл, а прямо на экран.</p>
+<p data-fx="in@2">В поле <code>"GC, AT"</code> есть запятая.</p>
+<p data-fx="in@3">Модуль знает правило CSV и сам заключает такое поле в кавычки, а число 17 превращает в текст.</p>
+<pre class="out" data-fx="in@4">seq1,"GC, AT",17</pre>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_8.py"><textarea>
+import csv
+import sys
+w = csv.writer(sys.stdout)
+w.writerow(["seq1", "GC, AT", 17])
+</textarea></div>
+</div>
+<div class="walk" data-slide="S54">
+<p class="task"><b>Задача 9.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">try:
+    with open("нет.txt", encoding="utf-8") as f:
+        print(f.read())
+except OSError:
+    print("OSError")
+except FileNotFoundError:
+    print("FileNotFoundError")</pre>
+<div class="anim" data-id="l09-task9" data-title="Разбор задачи 9">
+<p data-fx="in@1">Файла нет, бросается <code>FileNotFoundError</code>.</p>
+<p data-fx="in@2">Python проверяет <code>except</code> сверху вниз и берет первый подходящий.</p>
+<p data-fx="in@3"><code>FileNotFoundError</code> считается разновидностью <code>OSError</code>, поэтому подходит уже первый.</p>
+<pre class="out" data-fx="in@4">OSError</pre>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_9.py"><textarea>
+try:
+    with open("нет.txt", encoding="utf-8") as f:
+        print(f.read())
+except OSError:
+    print("OSError")
+except FileNotFoundError:
+    print("FileNotFoundError")
+</textarea></div>
+</div>
+<div class="walk" data-slide="S56">
+<p class="task"><b>Задача 10.</b> Что выведет программа? Сначала ответьте сами, затем нажимайте «Дальше».</p>
+<pre class="code">def to_int(s):
+    try:
+        return int(s)
+    finally:
+        print("finally", s)
+print(to_int("3"))
+print(to_int("x"))
+print("конец")</pre>
+<div class="anim" data-id="l09-task10" data-title="Разбор задачи 10">
+<p data-fx="in@1">Первый вызов: <code>finally 3</code>, потом <code>3</code>.</p>
+<p data-fx="in@2">Во втором вызове <code>int("x")</code> бросает <code>ValueError</code>.</p>
+<p data-fx="in@3"><code>finally</code> выполняется, но <code>except</code> нет, и исключение идет дальше, к вызывающему коду.</p>
+<p data-fx="in@4">Его никто не ловит, программа останавливается, и «конец» не печатается.</p>
+<pre class="out" data-fx="in@5">finally 3
+3
+finally x
+ValueError: invalid literal for int() with base 10: 'x'</pre>
+</div>
+<p>Запустите код и проверьте ответ.</p>
+<div class="runner" data-file="task_10.py" data-error><textarea>
+def to_int(s):
+    try:
+        return int(s)
+    finally:
+        print("finally", s)
+print(to_int("3"))
+print(to_int("x"))
+print("конец")
+</textarea></div>
+</div>
+</section>
+
+    <section id="test">
+      <h2>Итоговый тест</h2>
+      <p>Десять вопросов по всей лекции. Ответьте на все и нажмите «Проверить»: тест засчитывается от восьми верных ответов, пересдавать можно сколько угодно раз.</p>
+      <div class="final-test" data-id="final">
+        <div class="ft-q">
+          <p class="quiz-q">Что выведет программа?</p>
+          <pre class="code">
+with open("a.txt", "w", encoding="utf-8") as f:
+    f.write("AC")
+    f.write("GT")
+with open("a.txt", "a", encoding="utf-8") as f:
+    f.write("\n")
+with open("a.txt", encoding="utf-8") as f:
+    print(len(f.read()))
+</pre>
+          <ul>
+            <li><code>4</code></li>
+            <li data-correct><code>5</code></li>
+            <li><code>6</code></li>
+            <li><code>1</code></li>
+          </ul>
+          <p class="quiz-why"><code>.write()</code> пишет ровно переданную строку и сам перевод строки не добавляет, поэтому после первого блока в файле <code>ACGT</code>. Режим <code>"a"</code> дописывает <code>\n</code> в конец: всего пять символов. Ответ <code>6</code> получается, если считать, что каждый <code>.write()</code> добавляет <code>\n</code>, а ответ <code>1</code> получается, если считать, что <code>"a"</code> стирает файл, как <code>"w"</code>.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">В файле <code>s.fasta</code> четыре строки: <code>&gt;s1</code>, <code>AC</code>, <code>&gt;s2</code>, <code>GT</code>. Что выведет программа?</p>
+          <pre class="code">
+with open("s.fasta", encoding="utf-8") as f:
+    f.readline()
+    f.readline()
+    print(f.readline().strip())
+</pre>
+          <ul>
+            <li><code>&gt;s1</code></li>
+            <li><code>AC</code></li>
+            <li data-correct><code>&gt;s2</code></li>
+            <li><code>GT</code></li>
+          </ul>
+          <p class="quiz-why">Файл помнит место чтения: каждый <code>readline()</code> берет следующую строку. Первые два вызова прочитали <code>&gt;s1</code> и <code>AC</code>, третий читает <code>&gt;s2</code>. Ответ <code>&gt;s1</code> получается, если считать, что каждый вызов читает файл с начала.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">Что выведет программа?</p>
+          <pre class="code">
+import csv
+rows = list(csv.reader(['a,"b,c",d']))
+print(len(rows[0]), rows[0][1])
+</pre>
+          <ul>
+            <li data-correct><code>3 b,c</code></li>
+            <li><code>4 "b</code></li>
+            <li><code>3 "b,c"</code></li>
+            <li><code>2 b,c</code></li>
+          </ul>
+          <p class="quiz-why"><code>csv.reader</code> учитывает кавычки: запятая внутри <code>"b,c"</code> не делит поле, а сами кавычки в значение не входят. Полей три: <code>a</code>, <code>b,c</code> и <code>d</code>. Ответ <code>4 "b</code> дал бы <code>split(",")</code>, который кавычек не знает.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">Что выведет программа?</p>
+          <pre class="code">
+import csv
+for name, n in csv.reader(["seq1,17"]):
+    print(n * 2)
+</pre>
+          <ul>
+            <li><code>34</code></li>
+            <li data-correct><code>1717</code></li>
+            <li><code>17 17</code></li>
+            <li><code>TypeError</code></li>
+          </ul>
+          <p class="quiz-why"><code>csv.reader</code> отдает все поля строками, и <code>n</code> равно <code>"17"</code>. Строка, умноженная на 2, повторяется дважды: <code>1717</code>. Чтобы получить <code>34</code>, поле нужно перевести в число: <code>int(n) * 2</code>.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">Что выведет программа?</p>
+          <pre class="code">
+class FastaError(ValueError):
+    pass
+try:
+    raise FastaError("нет '&gt;'")
+except OSError:
+    print("OSError")
+except ValueError as e:
+    print("ValueError:", e)
+</pre>
+          <ul>
+            <li><code>OSError</code></li>
+            <li data-correct><code>ValueError: нет '&gt;'</code></li>
+            <li><code>FastaError: нет '&gt;'</code></li>
+            <li>трассировка <code>FastaError</code></li>
+          </ul>
+          <p class="quiz-why"><code>FastaError</code> создан от <code>ValueError</code>, поэтому <code>except ValueError</code> его ловит, а <code>except OSError</code> нет. Печатается текст <code>"ValueError:"</code> из <code>print()</code> и сообщение исключения. Слово <code>FastaError</code> появилось бы только в трассировке, а трассировки нет: исключение перехвачено.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">Что выведет программа?</p>
+          <pre class="code">
+total = 0
+for s in ["3", "a", "4"]:
+    try:
+        total += int(s)
+    except ValueError:
+        print("пропуск", s)
+print(total)
+</pre>
+          <ul>
+            <li data-correct><code>пропуск a</code>, затем <code>7</code></li>
+            <li><code>пропуск a</code>, затем <code>3</code></li>
+            <li><code>7</code></li>
+            <li>трассировка <code>ValueError</code></li>
+          </ul>
+          <p class="quiz-why">На <code>"a"</code> функция <code>int()</code> бросает <code>ValueError</code>, блок <code>except</code> печатает строку о пропуске, и цикл идет дальше. Сумма <code>3 + 4</code> равна <code>7</code>. Ответ <code>3</code> получается, если считать, что после <code>except</code> цикл прекращается.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">Что выведет программа?</p>
+          <pre class="code">
+line = "AC\tGT\n"
+print(repr(line))
+</pre>
+          <ul>
+            <li><code>AC    GT</code></li>
+            <li data-correct><code>'AC\tGT\n'</code></li>
+            <li><code>'AC    GT'</code></li>
+            <li><code>"AC\tGT"</code></li>
+          </ul>
+          <p class="quiz-why"><code>repr()</code> показывает строку так, как ее пишут в коде: в кавычках, с табуляцией <code>\t</code> и переводом строки <code>\n</code>. Обычный <code>print(line)</code> показал бы табуляцию пробелами, а <code>\n</code> пустой строкой. Поэтому строки из файла при отладке печатают через <code>repr()</code>.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">Программа остановилась с трассировкой. С чего начинают ее чтение?</p>
+          <ul>
+            <li>с первой строки <code>Traceback</code>: там место ошибки</li>
+            <li>со строки о функции, которую вызвали первой</li>
+            <li data-correct>с последней строки: тип и сообщение исключения</li>
+            <li>со строки о функции <code>main()</code>: она главная</li>
+          </ul>
+          <p class="quiz-why">Трассировку читают снизу: последняя строка говорит, что случилось, строка над ней показывает, где, а еще выше видно, кто вызвал эту функцию. Ошибку часто исправляют не в той строке, где она возникла, а там, откуда пришло неверное значение, например имя файла из <code>main()</code>.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">В <code>sequences.fasta</code> у записи <code>&gt;seq2</code> последовательность <code>ATGNC</code>, остальные записи в порядке. Что сделает <code>analyze.py</code>?</p>
+          <ul>
+            <li>напишет сообщение в <code>sys.stderr</code> и выйдет с кодом 1</li>
+            <li data-correct>пропустит <code>seq2</code>, запишет <code>WARNING</code> в <code>run.log</code></li>
+            <li>остановится с трассировкой <code>ValueError</code></li>
+            <li>запишет <code>seq2</code> в отчет с GC-составом</li>
+          </ul>
+          <p class="quiz-why">Файл читается, и формат FASTA в порядке, поэтому <code>read_fasta()</code> ошибки не бросает. Буква <code>N</code> не проходит <code>is_valid_dna()</code>: это плохая запись, а не плохой файл. Ее пропускают и пишут причину в журнал, остальные записи попадают в <code>report.tsv</code>. Выход с кодом 1 бывает, когда файл не читается или это не FASTA.</p>
+        </div>
+        <div class="ft-q">
+          <p class="quiz-q">Что получит пользователь, если программа выполнит <code>sys.exit("ошибка: нет файла")</code>?</p>
+          <ul>
+            <li>текст в обычном выводе и код завершения 0</li>
+            <li>трассировку исключения <code>SystemExit</code></li>
+            <li>текст только в <code>run.log</code> и код завершения 0</li>
+            <li data-correct>текст в <code>sys.stderr</code> и код завершения 1</li>
+          </ul>
+          <p class="quiz-why"><code>sys.exit()</code> с текстом печатает его в поток ошибок <code>sys.stderr</code> и завершает программу с кодом 1: не 0 значит ошибку. Трассировки нет, это обычный выход. В <code>run.log</code> текст попадает, только если его записали в журнал отдельно, как <code>logger.error()</code> в <code>main()</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="finish" data-slot="finish"></div>
+  </main>
+
+  <nav class="toc" data-slot="toc" aria-label="Разделы лекции"></nav>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</body>
+</html>
